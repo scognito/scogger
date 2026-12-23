@@ -1,0 +1,43 @@
+name: scogger
+description: "Scogger, a frog-and-leaves puzzle game."
+publish_to: 'none'
+version: 2.0.0+5
+
+environment:
+  sdk: ^3.14.2
+
+dependencies:
+  bloc: ^9.2.3
+  equatable: ^3.0.0
+  flame: ^1.38.2
+  flame_audio: ^2.12.2
+  flame_bloc: ^1.12.24
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.4
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.3
+  material_ui: ^1.1.0
+  share_plus: ^13.3.1
+  shared_preferences: ^2.5.6
+  url_launcher: ^6.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  bloc_test: ^10.0.2
+  flame_test: ^2.3.1
+  mocktail: ^1.0.5
+
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/images/
+    - assets/audio/
+  fonts:
+    - family: Timoteo
+      fonts:
+        - asset: assets/fonts/Timoteo.ttf

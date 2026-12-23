@@ -1,0 +1,145 @@
+import 'dart:ui';
+
+import 'package:flame/components.dart';
+import 'package:flame/game.dart';
+import 'package:flame_bloc/flame_bloc.dart';
+
+import '../bloc/cubits.dart';
+import '../bloc/game_bloc.dart';
+import '../data/progress.dart';
+import '../l10n/app_localizations.dart';
+import 'layout.dart';
+import 'scenes/game_scene.dart';
+import 'scenes/level_select_scene.dart';
+import 'scenes/title_scene.dart';
+
+/// Requests that the game hands over to the Flutter side.
+abstract interface class PlatformActions {
+  void exitApp();
+  void confirmErase();
+  void maybeAskForRating();
+  void share();
+  void openUrl(String url);
+}
+
+/// Draws the current screen. All state lives in the blocs, so this object can
+/// be recreated at any time, for example when the language changes.
+class ScoggerGame extends FlameGame {
+  ScoggerGame({
+    required this.l10n,
+    required this.actions,
+    required this.navigation,
+    required this.gameBloc,
+    required this.progress,
+    required this.title,
+    required this.levelSelect,
+    required this.sound,
+  }) : super(
+         camera: CameraComponent.withFixedResolution(
+           width: canvasWidth,
+           height: canvasHeight,
+         ),
+       );
+
+  static const _images = [
+    'bg_gamecomplete.png',
+    'bg_pausescreen.png',
+    'bg_titlescreen.png',
+    'bg_water.png',
+    'bgleaf001.png',
+    'bgleaf002.png',
+    'bgleaf003.png',
+    'button_arrow_left.png',
+    'button_arrow_right.png',
+    'button_audio.png',
+    'button_container.png',
+    'button_icon_level.png',
+    'button_option.png',
+    'button_pause.png',
+    'button_poison.png',
+    'button_retry.png',
+    'button_undo.png',
+    'fly.png',
+    'frog_title_blink.png',
+    'frog_title_jump.png',
+    'frogFrames.png',
+    'fx_lightrays.png',
+    'leaf001.png',
+    'leaf002.png',
+    'leaf003.png',
+    'leaf004.png',
+    'leaf005.png',
+    'leaf006.png',
+    'overlay001.png',
+    'overlay002.png',
+    'overlay003.png',
+    'overlay004.png',
+    'overlay_l.png',
+    'overlay_r.png',
+    'select_blob.png',
+    'share_fb.png',
+    'share_friends.png',
+    'share_twitter.png',
+    'splash_levelcomplete.png',
+    'splash_message.png',
+    'stars.png',
+    'starsbig.png',
+    'tongue.png',
+  ];
+
+  final AppLocalizations l10n;
+  final PlatformActions actions;
+  final NavigationCubit navigation;
+  final GameBloc gameBloc;
+  final ProgressCubit progress;
+  final TitleCubit title;
+  final LevelSelectCubit levelSelect;
+  final SoundCubit sound;
+
+  @override
+  Color backgroundColor() => waterColor;
+
+  @override
+  Future<void> onLoad() async {
+    camera.viewfinder.anchor = Anchor.topLeft;
+    await images.loadAll(_images);
+    await world.add(
+      FlameMultiBlocProvider(
+        providers: [
+          FlameBlocProvider<NavigationCubit, AppScreen>.value(
+            value: navigation,
+          ),
+          FlameBlocProvider<GameBloc, GameState>.value(value: gameBloc),
+          FlameBlocProvider<ProgressCubit, Progress>.value(value: progress),
+          FlameBlocProvider<TitleCubit, TitleState>.value(value: title),
+          FlameBlocProvider<LevelSelectCubit, int>.value(value: levelSelect),
+          FlameBlocProvider<SoundCubit, bool>.value(value: sound),
+        ],
+        children: [_SceneHost()],
+      ),
+    );
+  }
+}
+
+/// Keeps only the scene of the current screen mounted.
+class _SceneHost extends Component
+    with FlameBlocListenable<NavigationCubit, AppScreen> {
+  Component? _scene;
+
+  @override
+  void onInitialState(AppScreen state) => _show(state);
+
+  @override
+  void onNewState(AppScreen state) => _show(state);
+
+  void _show(AppScreen screen) {
+    _scene?.removeFromParent();
+    add(
+      _scene = switch (screen) {
+        AppScreen.title => TitleScene(),
+        AppScreen.levelSelect => LevelSelectScene(),
+        AppScreen.game => GameScene(),
+      },
+    );
+  }
+}
