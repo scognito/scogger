@@ -17,12 +17,14 @@ class NavigationCubit extends Cubit<AppScreen> {
   void show(AppScreen screen) => emit(screen);
 }
 
-/// Current page (from 0) of the 100-level selection.
+/// Current page (from 0) of the level selection.
 class LevelSelectCubit extends Cubit<int> {
   LevelSelectCubit() : super(0);
 
   static const levelsPerPage = 20;
-  static const pageCount = hundredLength ~/ levelsPerPage;
+  static const pageCount = levelCount ~/ levelsPerPage;
+
+  void firstPage() => emit(0);
 
   void nextPage() {
     if (state < pageCount - 1) emit(state + 1);
@@ -42,7 +44,7 @@ class ProgressCubit extends Cubit<Progress> {
   final ProgressRepository _repository;
   late final StreamSubscription<Progress> _subscription;
 
-  Future<void> erase(GameMode mode) => _repository.save(state.erased(mode));
+  Future<void> erase() => _repository.save(Progress.empty());
 
   @override
   Future<void> close() async {
@@ -51,7 +53,7 @@ class ProgressCubit extends Cubit<Progress> {
   }
 }
 
-enum TitleMenu { frog, main, modes }
+enum TitleMenu { frog, main }
 
 enum TitleDialog { none, credits, howToPlay }
 
@@ -62,7 +64,7 @@ final class TitleState extends Equatable {
   final TitleDialog dialog;
 
   /// Whether Back has something to close before leaving the app.
-  bool get canGoBack => dialog != TitleDialog.none || menu == TitleMenu.modes;
+  bool get canGoBack => dialog != TitleDialog.none;
 
   @override
   List<Object?> get props => [menu, dialog];
@@ -73,17 +75,10 @@ class TitleCubit extends Cubit<TitleState> {
   TitleCubit() : super(const TitleState(TitleMenu.frog));
 
   void showMain() => emit(const TitleState(TitleMenu.main));
-  void showModes() => emit(const TitleState(TitleMenu.modes));
   void showCredits() => emit(TitleState(state.menu, TitleDialog.credits));
   void showHowToPlay() => emit(TitleState(state.menu, TitleDialog.howToPlay));
 
-  void back() {
-    if (state.dialog != TitleDialog.none) {
-      emit(TitleState(state.menu));
-    } else if (state.menu == TitleMenu.modes) {
-      showMain();
-    }
-  }
+  void back() => emit(TitleState(state.menu));
 }
 
 /// Whether sound is enabled. Every sound goes through here, so muting always

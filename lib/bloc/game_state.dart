@@ -4,9 +4,7 @@ enum GameStatus { idle, playing, paused, levelComplete, gameComplete }
 
 final class GameState extends Equatable {
   const GameState({
-    required this.mode,
     required this.levelIndex,
-    required this.number,
     required this.board,
     this.status = GameStatus.idle,
     this.history = const [],
@@ -19,13 +17,8 @@ final class GameState extends Equatable {
     this.levelsStarted = 0,
   });
 
-  final GameMode mode;
-
   /// Index in the list of levels.
   final int levelIndex;
-
-  /// Level number shown to the player, from 1.
-  final int number;
 
   final Board board;
   final GameStatus status;
@@ -46,8 +39,11 @@ final class GameState extends Equatable {
   final int levelsStarted;
 
   Level get level => levels[levelIndex];
-  int get total => mode == GameMode.ten ? tenRunLength : hundredLength;
-  bool get isLastLevel => number == total;
+
+  /// Level number shown to the player, from 1.
+  int get number => levelIndex + 1;
+
+  bool get isLastLevel => number == levelCount;
 
   GameState copyWith({
     Board? board,
@@ -58,9 +54,7 @@ final class GameState extends Equatable {
     int? seconds,
     int? stars,
   }) => GameState(
-    mode: mode,
     levelIndex: levelIndex,
-    number: number,
     board: board ?? this.board,
     status: status ?? this.status,
     history: history ?? this.history,
@@ -75,9 +69,7 @@ final class GameState extends Equatable {
 
   @override
   List<Object?> get props => [
-    mode,
     levelIndex,
-    number,
     board,
     status,
     history,

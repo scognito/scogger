@@ -13,7 +13,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appName => 'Scogger';
 
   @override
-  String get start => 'Beginn';
+  String get start => 'Start';
 
   @override
   String get level => 'Level';
@@ -37,55 +37,46 @@ class AppLocalizationsDe extends AppLocalizations {
   String get mainMenu => 'Hauptmenü';
 
   @override
-  String get credits => 'Anerkennungen';
+  String get credits => 'Mitwirkende';
 
   @override
   String get exit => 'Verlassen';
 
   @override
-  String get programming => 'Entwicklung';
+  String get programming => 'Code';
 
   @override
   String get graphics => 'Grafik';
 
   @override
-  String get lvl100 => '100 Levels';
-
-  @override
-  String get lvl10 => '10 Levels';
-
-  @override
   String get cancel => 'Abbrechen';
 
   @override
-  String get share => 'Ampfehle!';
+  String get howToPlay => 'Anleitung';
 
   @override
-  String get howToPlay => 'Wie spielt man';
+  String get reset => 'Zurücksetzen';
 
   @override
-  String get shareText =>
-      'Ich spiele gerade Scogger für Android! Probiere es aus!';
+  String get eraseTitle => 'Gesamten Fortschritt zurücksetzen?';
 
   @override
-  String get eraseTitle => 'Sollen alle Fortschritte gelöscht werden?';
-
-  @override
-  String get eraseText => 'Die kompletten Daten des Spiels werden gelöscht';
+  String get eraseText =>
+      'Alle deine Sterne werden gelöscht und du beginnst wieder bei Level 1. Das kann nicht rückgängig gemacht werden.';
 
   @override
   String get instructions =>
-      'Eliminiere die einzelnen blätter, indem Du darauf springst. Du kannst den Frosch vorwärts bewegen horizontal oder vertikal, aber nicht diagonal oder rückwärts. Nach dem Spung auf eines der Bätter, diese verschwindet. Das Level wird abgeschlossen, indem man auf alle Blätter gespungen ist.';
+      'Lass alle Blätter verschwinden, indem du darauf springst. Du kannst nach vorne, links oder rechts springen, aber nicht rückwärts oder diagonal. Du schließt ein Level ab, indem du auf alle Blätter springst.';
 
   @override
   String get rateTitle => 'Bewerte das Spiel!';
 
   @override
   String get rateText =>
-      'Wenn dir dieses Spiel gefallen hat, bitte gib deine Bewertung ab!';
+      'Wenn dir dieses Spiel gefällt, gib bitte eine Bewertung ab!';
 
   @override
-  String get neverShowAgain => 'Bitte nicht mehr anzeigen';
+  String get neverShowAgain => 'Nicht mehr anzeigen';
 
   @override
   String get later => 'Später';

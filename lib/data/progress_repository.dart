@@ -13,8 +13,7 @@ typedef LegacyReader = Future<Map<String, Object?>> Function();
 class ProgressRepository {
   ProgressRepository._(this._prefs, this._progress);
 
-  static const _tenKey = 'progress.ten';
-  static const _hundredKey = 'progress.hundred';
+  static const _starsKey = 'progress.stars';
   static const _ratingKey = 'rating.dismissed';
   static const _importedKey = 'legacy.imported';
   static const _channel = MethodChannel('it.scognito.scogger/legacy');
@@ -32,10 +31,7 @@ class ProgressRepository {
     }
     return ProgressRepository._(
       prefs,
-      Progress(
-        ten: _decode(prefs.getString(_tenKey), tenRunLength, hundredLength - 1),
-        hundred: _decode(prefs.getString(_hundredKey), hundredLength, 3),
-      ),
+      Progress(_decode(prefs.getString(_starsKey), levelCount, 3)),
     );
   }
 
@@ -46,8 +42,7 @@ class ProgressRepository {
     if (progress == _progress) return;
     _progress = progress;
     _changes.add(progress);
-    await _prefs.setString(_tenKey, progress.ten.join('|'));
-    await _prefs.setString(_hundredKey, progress.hundred.join('|'));
+    await _prefs.setString(_starsKey, progress.stars.join('|'));
   }
 
   bool get ratingDismissed => _prefs.getBool(_ratingKey) ?? false;
@@ -70,16 +65,13 @@ class ProgressRepository {
       return; // Platform without a 1.x version.
     }
 
-    if (old['keyLevel10'] case final String ten) {
-      await prefs.setString(_tenKey, ten);
-    }
-    if (old['keyLevel100s'] case final String hundred) {
-      await prefs.setString(_hundredKey, hundred);
+    if (old['keyLevel100s'] case final String stars) {
+      await prefs.setString(_starsKey, stars);
     } else if (old['keyLevel100'] case final int completed) {
       // Version 1.0 only stored how many levels were completed.
       await prefs.setString(
-        _hundredKey,
-        [for (var i = 0; i < hundredLength; i++) i < completed ? 1 : notPlayed]
+        _starsKey,
+        [for (var i = 0; i < levelCount; i++) i < completed ? 1 : notPlayed]
             .join('|'),
       );
     }

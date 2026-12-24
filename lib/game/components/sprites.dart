@@ -93,6 +93,7 @@ class SpriteButton extends SpriteComponent with TapCallbacks {
     required this.onPressed,
     this.onDown,
     super.position,
+    super.size,
     super.priority,
   }) : super(sprite: frames.first);
 

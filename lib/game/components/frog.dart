@@ -11,7 +11,11 @@ import 'sprites.dart';
 /// does not matter.
 class Frog extends SpriteComponent with HasGameReference<ScoggerGame> {
   Frog({required this.onLanded, super.priority})
-    : super(size: frogSize.toVector2(), anchor: Anchor.center);
+    : super(size: _frameSize.clone(), anchor: Anchor.center);
+
+  /// A frame of the artwork, which has empty margins beside the frog. It is
+  /// therefore wider than [frogSize].
+  static final _frameSize = Vector2(165, frogSize.height);
 
   static const _idleFrameTime = 0.5;
 

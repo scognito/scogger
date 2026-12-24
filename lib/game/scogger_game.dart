@@ -1,8 +1,10 @@
 import 'package:flame/components.dart';
+import 'package:flame/events.dart';
 import 'package:flame/extensions.dart';
 import 'package:flame/game.dart';
 import 'package:flame_bloc/flame_bloc.dart';
-import 'package:flutter/painting.dart' show EdgeInsets;
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show EdgeInsets, KeyEventResult;
 
 import '../bloc/cubits.dart';
 import '../bloc/game_bloc.dart';
@@ -15,10 +17,14 @@ import 'scenes/title_scene.dart';
 
 /// Requests that the game hands over to the Flutter side.
 abstract interface class PlatformActions {
+  /// Does the same as the Back button of Android.
+  void goBack();
+
+  /// Whether the platform lets an app close itself.
+  bool get canExit;
   void exitApp();
   void confirmErase();
   void maybeAskForRating();
-  void share();
   void openUrl(String url);
 
   /// Space taken by the camera cutout, in screen pixels.
@@ -27,7 +33,7 @@ abstract interface class PlatformActions {
 
 /// Draws the current screen. All state lives in the blocs, so this object can
 /// be recreated at any time, for example when the language changes.
-class ScoggerGame extends FlameGame {
+class ScoggerGame extends FlameGame with HasKeyboardHandlerComponents {
   ScoggerGame({
     required this.l10n,
     required this.actions,
@@ -40,8 +46,8 @@ class ScoggerGame extends FlameGame {
   });
 
   static const _images = [
-    'bg_gamecomplete.png',
-    'bg_pausescreen.png',
+    'bg_game_complete.jpg',
+    'bg_pause.jpg',
     'bg_titlescreen.jpg',
     'bg_water.png',
     'bgleaf001.png',
@@ -54,7 +60,6 @@ class ScoggerGame extends FlameGame {
     'button_icon_level.png',
     'button_option.png',
     'button_pause.png',
-    'button_poison.png',
     'button_retry.png',
     'button_undo.png',
     'fly.png',
@@ -75,11 +80,10 @@ class ScoggerGame extends FlameGame {
     'overlay_l.png',
     'overlay_r.png',
     'select_blob.png',
-    'share_fb.png',
-    'share_friends.png',
-    'share_twitter.png',
+    'splash_game_complete.png',
     'splash_levelcomplete.png',
     'splash_message.png',
+    'splash_pause.png',
     'stars.png',
     'starsbig.png',
     'title_leaf.png',
@@ -135,6 +139,18 @@ class ScoggerGame extends FlameGame {
         children: [_SceneHost()],
       ),
     );
+  }
+
+  @override
+  KeyEventResult onKeyEvent(
+    KeyEvent event,
+    Set<LogicalKeyboardKey> keysPressed,
+  ) {
+    if (event.logicalKey != LogicalKeyboardKey.escape) {
+      return super.onKeyEvent(event, keysPressed);
+    }
+    if (event is KeyDownEvent) actions.goBack();
+    return KeyEventResult.handled;
   }
 }
 

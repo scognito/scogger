@@ -13,19 +13,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appName => 'Scogger';
 
   @override
-  String get start => 'Début';
+  String get start => 'Jouer';
 
   @override
   String get level => 'Niveau';
 
   @override
-  String get wellDone => 'Bien fait!';
+  String get wellDone => 'Bravo !';
 
   @override
-  String get congratulations => 'Félicitations!';
+  String get congratulations => 'Félicitations !';
 
   @override
-  String get levelComplete => 'Niveau completé';
+  String get levelComplete => 'Niveau terminé';
 
   @override
   String get pause => 'Pause';
@@ -34,53 +34,45 @@ class AppLocalizationsFr extends AppLocalizations {
   String get resume => 'Reprendre';
 
   @override
-  String get mainMenu => 'Menu Principal';
+  String get mainMenu => 'Menu principal';
 
   @override
-  String get credits => 'Remerciements';
+  String get credits => 'Crédits';
 
   @override
-  String get exit => 'Sortie';
+  String get exit => 'Quitter';
 
   @override
-  String get programming => 'Développement';
+  String get programming => 'Code';
 
   @override
-  String get graphics => 'Graphiques';
+  String get graphics => 'Graphismes';
 
   @override
-  String get lvl100 => '100 niveaux';
-
-  @override
-  String get lvl10 => '10 niveaux';
-
-  @override
-  String get cancel => 'Annuller';
-
-  @override
-  String get share => 'Partage-le!';
+  String get cancel => 'Annuler';
 
   @override
   String get howToPlay => 'Comment jouer';
 
   @override
-  String get shareText => 'Je joue Scogger pour Android! Essai toi aussi!';
+  String get reset => 'Réinitialiser';
 
   @override
-  String get eraseTitle => 'Annouler tous les progrès?';
+  String get eraseTitle => 'Réinitialiser toute la progression ?';
 
   @override
-  String get eraseText => 'Tous les donnés du jeu seront effacés';
+  String get eraseText =>
+      'Toutes tes étoiles seront effacées et tu recommenceras au niveau 1. Cette action est irréversible.';
 
   @override
   String get instructions =>
-      'Elimine chaque feuille en lui sautant Tu peut bouger la grenouille en avant horizontalement ou en vertical mais pas en diagonal ou en arrière. Quand tu sautes sur une feuille, elle disparait. Le niveau est completé quand tu sautes toutes les feuilles.';
+      'Fais disparaître toutes les feuilles en sautant dessus. Tu peux sauter en avant, à gauche ou à droite, mais pas en arrière ni en diagonale. Tu termines un niveau en sautant sur toutes les feuilles.';
 
   @override
-  String get rateTitle => 'Vote!';
+  String get rateTitle => 'Note le jeu !';
 
   @override
-  String get rateText => 'Si tu aimes ce jeu, s\' il te plait vote pour!';
+  String get rateText => 'Si tu aimes ce jeu, n\'hésite pas à le noter !';
 
   @override
   String get neverShowAgain => 'Ne plus demander';
@@ -89,10 +81,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get later => 'Plus tard';
 
   @override
-  String get levelSelect => 'sélection de niveau';
+  String get levelSelect => 'Choix du niveau';
 
   @override
-  String get next => 'Suivante';
+  String get next => 'Suivant';
 
   @override
   String get retry => 'Réessayer';

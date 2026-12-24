@@ -19,6 +19,7 @@ class DriftingLeaf extends SpriteComponent with HasGameReference<ScoggerGame> {
   @override
   void onLoad() {
     sprite = game.sprite('bgleaf00${_random.nextInt(3) + 1}.png');
+    size = sprite!.srcSize / 5; // The artwork is 5 times larger.
     _reset(fromTop: false);
   }
 
@@ -45,7 +46,7 @@ class DriftingLeaf extends SpriteComponent with HasGameReference<ScoggerGame> {
 
 /// Fly that crosses the pond in a wave, then waits before coming back.
 class Fly extends SpriteAnimationComponent with HasGameReference<ScoggerGame> {
-  Fly({required this._toRight, super.priority});
+  Fly({required this._toRight, super.priority}) : super(size: Vector2.all(40));
 
   bool _toRight;
   double _wait = 0;

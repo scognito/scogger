@@ -22,7 +22,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wellDone => 'Well done!';
 
   @override
-  String get congratulations => 'Congratulations !';
+  String get congratulations => 'Congratulations!';
 
   @override
   String get levelComplete => 'Level complete';
@@ -49,38 +49,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get graphics => 'Graphics';
 
   @override
-  String get lvl100 => '100 levels';
-
-  @override
-  String get lvl10 => '10 levels';
-
-  @override
   String get cancel => 'Cancel';
-
-  @override
-  String get share => 'Share !';
 
   @override
   String get howToPlay => 'How to play';
 
   @override
-  String get shareText => 'I\'m playing Scogger for Android! Try it you too!';
+  String get reset => 'Reset';
 
   @override
-  String get eraseTitle => 'Cancel all progress data?';
+  String get eraseTitle => 'Reset all progress?';
 
   @override
-  String get eraseText => 'All game data will be deleted';
+  String get eraseText =>
+      'All your stars will be deleted and you will start again from level 1. This cannot be undone.';
 
   @override
   String get instructions =>
-      'The goal is to erase the leaves jumping over them. You can jump forward, left or right but not backwards or crosswise. You complete a level jumping over all the leaves.';
+      'Make all the leaves disappear by jumping on them. You can jump forwards, left or right, but not backwards or diagonally. You complete a level by jumping on every leaf.';
 
   @override
-  String get rateTitle => 'Vote!';
+  String get rateTitle => 'Rate the game!';
 
   @override
-  String get rateText => 'If you like this game, please vote it!';
+  String get rateText => 'If you like this game, please rate it!';
 
   @override
   String get neverShowAgain => 'Never show again';

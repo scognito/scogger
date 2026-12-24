@@ -2,12 +2,12 @@ import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/text.dart';
 import 'package:flame_bloc/flame_bloc.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/painting.dart' show Color, EdgeInsets, TextStyle;
 
 import '../../bloc/cubits.dart';
 import '../../bloc/game_bloc.dart';
 import '../../data/audio_service.dart';
-import '../../data/progress.dart';
 import '../components/leaf_button.dart';
 import '../components/screen_edges.dart';
 import '../components/sprites.dart';
@@ -15,8 +15,6 @@ import '../layout.dart';
 import '../scogger_game.dart';
 
 const _black = Color(0xFF000000);
-const _facebookUrl = 'https://www.facebook.com/ScoggerGame';
-const _twitterUrl = 'https://twitter.com/ScoggerGame';
 const _authorUrl = 'https://scognito.wordpress.com';
 
 class TitleScene extends Component
@@ -25,7 +23,6 @@ class TitleScene extends Component
         FlameBlocListenable<TitleCubit, TitleState> {
   final _menu = Component(priority: 12);
   final _dialog = Component(priority: 20);
-  Component? _eraseButton;
 
   @override
   void onLoad() {
@@ -44,46 +41,6 @@ class TitleScene extends Component
       _menu,
       _dialog,
       ...edgeGrass(game, priority: 13),
-      EdgeGroup(
-        Anchor.topLeft,
-        avoidCutout: true,
-        priority: 14,
-        children: [
-          SpriteButton(
-            frames: [game.sprite('share_fb.png')],
-            position: Vector2(15, 15),
-            onPressed: () => game.actions.openUrl(_facebookUrl),
-          ),
-          SpriteButton(
-            frames: [game.sprite('share_twitter.png')],
-            position: Vector2(75, 15),
-            onPressed: () => game.actions.openUrl(_twitterUrl),
-          ),
-        ],
-      ),
-      EdgeGroup(
-        Anchor.topRight,
-        avoidCutout: true,
-        priority: 14,
-        children: [
-          SpriteButton(
-            frames: [game.sprite('share_friends.png')],
-            position: Vector2(canvasWidth - 63, 15),
-            onPressed: game.actions.share,
-          ),
-          Label(
-            game.l10n.share,
-            fontSize: 19,
-            color: _black,
-            position: Vector2(canvasWidth - 75, 39),
-            anchor: Anchor.centerRight,
-          ),
-        ],
-      ),
-      FlameBlocListener<ProgressCubit, Progress>(
-        bloc: game.progress,
-        onNewState: (_) => _updateEraseButton(),
-      ),
     ]);
   }
 
@@ -107,7 +64,6 @@ class TitleScene extends Component
       ..addAll(switch (state.menu) {
         TitleMenu.frog => [_TitleFrog(onGone: bloc.showMain)],
         TitleMenu.main => _mainMenu(),
-        TitleMenu.modes => _modesMenu(),
       });
     _dialog
       ..removeAll(_dialog.children)
@@ -116,70 +72,40 @@ class TitleScene extends Component
         TitleDialog.credits => _credits(),
         TitleDialog.howToPlay => _howToPlay(),
       });
-    _updateEraseButton();
   }
 
-  void _updateEraseButton() {
-    final visible =
-        bloc.state.menu == TitleMenu.modes && !game.progress.state.isEmpty;
-    if (visible && _eraseButton == null) {
-      add(
-        _eraseButton = EdgeGroup(
-          Anchor.topCenter,
-          avoidCutout: true,
-          priority: 14,
-          children: [
-            SpriteButton(
-              frames: [game.sprite('button_poison.png')],
-              position: Vector2((canvasWidth - 60) / 2, 12),
-              onPressed: game.actions.confirmErase,
-            ),
-          ],
+  List<Component> _mainMenu() {
+    final buttons = [
+      (
+        game.l10n.start,
+        () {
+          game.navigation.show(AppScreen.levelSelect);
+          game.actions.maybeAskForRating();
+        },
+      ),
+      (game.l10n.howToPlay, bloc.showHowToPlay),
+      (game.l10n.credits, bloc.showCredits),
+      if (game.actions.canExit) (game.l10n.exit, game.actions.exitApp),
+    ];
+    // Four buttons need to be closer together than three.
+    final spacing = buttons.length > 3 ? 0.85 : 1.0;
+    return [
+      for (final (i, (text, onPressed)) in buttons.indexed)
+        LeafButton(
+          text: text,
+          slot: (i - (buttons.length - 1) / 2) * spacing,
+          onPressed: onPressed,
+          onHeld: kDebugMode && text == game.l10n.credits
+              ? _previewGameComplete
+              : null,
         ),
-      );
-    } else if (!visible) {
-      _eraseButton?.removeFromParent();
-      _eraseButton = null;
-    }
+    ];
   }
 
-  List<Component> _mainMenu() => [
-    LeafButton(
-      text: game.l10n.start,
-      slot: -1,
-      onPressed: () {
-        bloc.showModes();
-        game.actions.maybeAskForRating();
-      },
-    ),
-    LeafButton(text: game.l10n.credits, slot: 0, onPressed: bloc.showCredits),
-    LeafButton(text: game.l10n.exit, slot: 1, onPressed: game.actions.exitApp),
-  ];
-
-  List<Component> _modesMenu() => [
-    LeafButton(
-      text: game.l10n.lvl10,
-      slot: -1,
-      onPressed: () {
-        game.gameBloc.add(const TenRunStarted());
-        game.navigation.show(AppScreen.game);
-        bloc.showMain();
-      },
-    ),
-    LeafButton(
-      text: game.l10n.lvl100,
-      slot: 0,
-      onPressed: () {
-        game.navigation.show(AppScreen.levelSelect);
-        bloc.showMain();
-      },
-    ),
-    LeafButton(
-      text: game.l10n.howToPlay,
-      slot: 1,
-      onPressed: bloc.showHowToPlay,
-    ),
-  ];
+  void _previewGameComplete() {
+    game.gameBloc.add(const GameCompletePreviewed());
+    game.navigation.show(AppScreen.game);
+  }
 
   /// Panel closed by tapping anywhere.
   List<Component> _panel() => [
@@ -187,6 +113,7 @@ class TitleScene extends Component
     SpriteComponent(
       sprite: game.sprite('splash_message.png'),
       position: Vector2(85, 40),
+      size: Vector2(630, 400),
     ),
   ];
 
@@ -241,7 +168,8 @@ class TitleScene extends Component
 /// Frog that blinks until tapped, then jumps away to reveal the menu.
 class _TitleFrog extends SpriteComponent
     with HasGameReference<ScoggerGame>, TapCallbacks {
-  _TitleFrog({required this.onGone}) : super(position: Vector2(359, 37));
+  _TitleFrog({required this.onGone})
+    : super(position: Vector2(359, 37), size: Vector2(265, 410));
 
   static const _blinkTimes = [0.1, 0.1, 3.0];
   static const _jumpFrameTime = 0.07;

@@ -10,6 +10,7 @@ import 'app_localizations_en.dart';
 import 'app_localizations_es.dart';
 import 'app_localizations_fr.dart';
 import 'app_localizations_it.dart';
+import 'app_localizations_nl.dart';
 
 // ignore_for_file: type=lint
 
@@ -99,6 +100,7 @@ abstract class AppLocalizations {
     Locale('es'),
     Locale('fr'),
     Locale('it'),
+    Locale('nl'),
   ];
 
   /// No description provided for @appName.
@@ -128,7 +130,7 @@ abstract class AppLocalizations {
   /// No description provided for @congratulations.
   ///
   /// In en, this message translates to:
-  /// **'Congratulations !'**
+  /// **'Congratulations!'**
   String get congratulations;
 
   /// No description provided for @levelComplete.
@@ -179,29 +181,11 @@ abstract class AppLocalizations {
   /// **'Graphics'**
   String get graphics;
 
-  /// No description provided for @lvl100.
-  ///
-  /// In en, this message translates to:
-  /// **'100 levels'**
-  String get lvl100;
-
-  /// No description provided for @lvl10.
-  ///
-  /// In en, this message translates to:
-  /// **'10 levels'**
-  String get lvl10;
-
   /// No description provided for @cancel.
   ///
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancel;
-
-  /// No description provided for @share.
-  ///
-  /// In en, this message translates to:
-  /// **'Share !'**
-  String get share;
 
   /// No description provided for @howToPlay.
   ///
@@ -209,40 +193,40 @@ abstract class AppLocalizations {
   /// **'How to play'**
   String get howToPlay;
 
-  /// No description provided for @shareText.
+  /// No description provided for @reset.
   ///
   /// In en, this message translates to:
-  /// **'I\'m playing Scogger for Android! Try it you too!'**
-  String get shareText;
+  /// **'Reset'**
+  String get reset;
 
   /// No description provided for @eraseTitle.
   ///
   /// In en, this message translates to:
-  /// **'Cancel all progress data?'**
+  /// **'Reset all progress?'**
   String get eraseTitle;
 
   /// No description provided for @eraseText.
   ///
   /// In en, this message translates to:
-  /// **'All game data will be deleted'**
+  /// **'All your stars will be deleted and you will start again from level 1. This cannot be undone.'**
   String get eraseText;
 
   /// No description provided for @instructions.
   ///
   /// In en, this message translates to:
-  /// **'The goal is to erase the leaves jumping over them. You can jump forward, left or right but not backwards or crosswise. You complete a level jumping over all the leaves.'**
+  /// **'Make all the leaves disappear by jumping on them. You can jump forwards, left or right, but not backwards or diagonally. You complete a level by jumping on every leaf.'**
   String get instructions;
 
   /// No description provided for @rateTitle.
   ///
   /// In en, this message translates to:
-  /// **'Vote!'**
+  /// **'Rate the game!'**
   String get rateTitle;
 
   /// No description provided for @rateText.
   ///
   /// In en, this message translates to:
-  /// **'If you like this game, please vote it!'**
+  /// **'If you like this game, please rate it!'**
   String get rateText;
 
   /// No description provided for @neverShowAgain.
@@ -292,8 +276,14 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['de', 'en', 'es', 'fr', 'it'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'en',
+    'es',
+    'fr',
+    'it',
+    'nl',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -312,6 +302,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsFr();
     case 'it':
       return AppLocalizationsIt();
+    case 'nl':
+      return AppLocalizationsNl();
   }
 
   throw FlutterError(

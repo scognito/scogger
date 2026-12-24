@@ -4,15 +4,15 @@ sealed class GameEvent {
   const GameEvent();
 }
 
-/// Starts, or continues, the 10-level run.
-final class TenRunStarted extends GameEvent {
-  const TenRunStarted();
+/// Starts the level at [index].
+final class LevelStarted extends GameEvent {
+  const LevelStarted(this.index);
+  final int index;
 }
 
-/// Starts one of the 100 levels.
-final class HundredLevelStarted extends GameEvent {
-  const HundredLevelStarted(this.index);
-  final int index;
+/// Shows the end of the game without playing it. Only for debug builds.
+final class GameCompletePreviewed extends GameEvent {
+  const GameCompletePreviewed();
 }
 
 /// Moves on from a completed level.

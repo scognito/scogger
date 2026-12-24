@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 
@@ -15,21 +13,22 @@ part 'game_state.dart';
 
 /// Runs a level from start to finish and saves the result.
 class GameBloc extends Bloc<GameEvent, GameState> {
-  GameBloc(this._repository, {Random? random})
-    : _random = random ?? Random(),
-      super(
-        GameState(
-          mode: GameMode.hundred,
-          levelIndex: 0,
-          number: 1,
-          board: Board.fromLevel(levels.first),
-        ),
-      ) {
-    on<TenRunStarted>((_, emit) => _startTen(emit, levelsStarted: 1));
-    on<HundredLevelStarted>(
-      (event, emit) => _startHundred(emit, event.index, levelsStarted: 1),
+  GameBloc(this._repository)
+    : super(GameState(levelIndex: 0, board: Board.fromLevel(levels.first))) {
+    on<LevelStarted>(
+      (event, emit) => _start(emit, index: event.index, levelsStarted: 1),
     );
-    on<NextLevelStarted>(_onNextLevel);
+    on<GameCompletePreviewed>(
+      (_, emit) => emit(state.copyWith(status: GameStatus.gameComplete)),
+    );
+    on<NextLevelStarted>((_, emit) {
+      if (state.status != GameStatus.levelComplete) return;
+      _start(
+        emit,
+        index: state.levelIndex + 1,
+        levelsStarted: state.levelsStarted + 1,
+      );
+    });
     on<LevelReplayed>((_, emit) {
       if (state.status == GameStatus.levelComplete) _restart(emit, retries: 0);
     });
@@ -54,66 +53,12 @@ class GameBloc extends Bloc<GameEvent, GameState> {
   }
 
   final ProgressRepository _repository;
-  final Random _random;
 
   bool get _isPlaying => state.status == GameStatus.playing;
 
-  Future<void> _startTen(
-    Emitter<GameState> emit, {
-    required int levelsStarted,
-  }) async {
-    var progress = _repository.progress;
-    if (progress.openTenStep == -1) {
-      // The previous run was completed: begin a new one.
-      progress = progress.erased(GameMode.ten);
-    }
-    final number = progress.openTenStep + 1;
-    final (first, last) = tenRunRange(number);
-    final candidates = [
-      for (var i = first; i <= last; i++)
-        if (!progress.ten.contains(i)) i,
-    ];
-    _start(
-      emit,
-      mode: GameMode.ten,
-      index: candidates[_random.nextInt(candidates.length)],
-      number: number,
-      levelsStarted: levelsStarted,
-    );
-    await _repository.save(progress);
-  }
-
-  void _startHundred(
-    Emitter<GameState> emit,
-    int index, {
-    required int levelsStarted,
-  }) => _start(
-    emit,
-    mode: GameMode.hundred,
-    index: index,
-    number: index + 1,
-    levelsStarted: levelsStarted,
-  );
-
-  Future<void> _onNextLevel(
-    NextLevelStarted event,
-    Emitter<GameState> emit,
-  ) async {
-    if (state.status != GameStatus.levelComplete) return;
-    final levelsStarted = state.levelsStarted + 1;
-    switch (state.mode) {
-      case GameMode.ten:
-        await _startTen(emit, levelsStarted: levelsStarted);
-      case GameMode.hundred:
-        _startHundred(emit, state.levelIndex + 1, levelsStarted: levelsStarted);
-    }
-  }
-
   void _restart(Emitter<GameState> emit, {required int retries}) => _start(
     emit,
-    mode: state.mode,
     index: state.levelIndex,
-    number: state.number,
     levelsStarted: state.levelsStarted,
     retries: retries,
   );
@@ -122,16 +67,12 @@ class GameBloc extends Bloc<GameEvent, GameState> {
   /// can carry over from an earlier level.
   void _start(
     Emitter<GameState> emit, {
-    required GameMode mode,
     required int index,
-    required int number,
     required int levelsStarted,
     int retries = 0,
   }) => emit(
     GameState(
-      mode: mode,
       levelIndex: index,
-      number: number,
       board: Board.fromLevel(levels[index]),
       status: GameStatus.playing,
       retries: retries,
@@ -166,11 +107,6 @@ class GameBloc extends Bloc<GameEvent, GameState> {
       retries: state.retries,
       seconds: state.seconds,
     );
-    final progress = _repository.progress;
-    final updated = switch (state.mode) {
-      GameMode.ten => progress.withTen(state.number - 1, state.levelIndex),
-      GameMode.hundred => progress.withHundred(state.levelIndex, stars),
-    };
     emit(
       state.copyWith(
         isJumping: false,
@@ -180,7 +116,9 @@ class GameBloc extends Bloc<GameEvent, GameState> {
             : GameStatus.levelComplete,
       ),
     );
-    await _repository.save(updated);
+    await _repository.save(
+      _repository.progress.withStars(state.levelIndex, stars),
+    );
   }
 
   void _onJumpUndone(JumpUndone event, Emitter<GameState> emit) {

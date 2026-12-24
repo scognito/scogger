@@ -14,6 +14,7 @@ class LeafButton extends PositionComponent
     required this.text,
     required this.slot,
     required this.onPressed,
+    this.onHeld,
     this.withTongue = true,
   }) : super(
          position: Vector2(_centerX(slot) - _width / 2, 325),
@@ -29,6 +30,11 @@ class LeafButton extends PositionComponent
   final String text;
   final double slot;
   final void Function() onPressed;
+
+  /// Replaces [onPressed] when the button is held down.
+  final void Function()? onHeld;
+  bool _wasHeld = false;
+
   final bool withTongue;
 
   late final SpriteComponent _background;
@@ -37,7 +43,7 @@ class LeafButton extends PositionComponent
 
   @override
   void onLoad() {
-    add(_background = SpriteComponent());
+    add(_background = SpriteComponent(size: Vector2(_width, 134)));
     _background.sprite = game.frames('button_option.png', 2).first;
     add(
       _label = Label(
@@ -69,12 +75,14 @@ class LeafButton extends PositionComponent
       SpriteComponent(
         sprite: game.sprite('select_blob.png'),
         position: Vector2(_width / 2, _labelY),
+        size: Vector2(164, 111),
         anchor: Anchor.center,
         priority: 1,
       ),
       SpriteComponent(
         sprite: game.frames('tongue.png', 3)[frame],
         position: Vector2(tongueX, 0),
+        size: Vector2(198, 187),
         priority: 3,
       ),
     ]);
@@ -83,10 +91,23 @@ class LeafButton extends PositionComponent
   }
 
   @override
-  void onTapDown(TapDownEvent event) => _setPressed(true);
+  void onTapDown(TapDownEvent event) {
+    _wasHeld = false;
+    _setPressed(true);
+  }
+
+  @override
+  void onLongTapDown(TapDownEvent event) {
+    final onHeld = this.onHeld;
+    if (onHeld == null) return;
+    _wasHeld = true;
+    _setPressed(false);
+    onHeld();
+  }
 
   @override
   void onTapUp(TapUpEvent event) {
+    if (_wasHeld) return;
     _setPressed(false);
     onPressed();
   }

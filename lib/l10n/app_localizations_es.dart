@@ -13,84 +13,75 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appName => 'Scogger';
 
   @override
-  String get start => 'Inicio';
+  String get start => 'Empezar';
 
   @override
   String get level => 'Nivel';
 
   @override
-  String get wellDone => 'Bien hecho!';
+  String get wellDone => '¡Bien hecho!';
 
   @override
-  String get congratulations => 'Felicitaciones !';
+  String get congratulations => '¡Felicidades!';
 
   @override
-  String get levelComplete => 'Nivel Completado';
+  String get levelComplete => 'Nivel completado';
 
   @override
   String get pause => 'Pausa';
 
   @override
-  String get resume => 'Resumir';
+  String get resume => 'Reanudar';
 
   @override
-  String get mainMenu => 'Menu Principal';
+  String get mainMenu => 'Menú principal';
 
   @override
-  String get credits => 'Creditos';
+  String get credits => 'Créditos';
 
   @override
   String get exit => 'Salir';
 
   @override
-  String get programming => 'Programación';
+  String get programming => 'Código';
 
   @override
   String get graphics => 'Gráficos';
 
   @override
-  String get lvl100 => '100 niveles';
-
-  @override
-  String get lvl10 => '10 niveles';
-
-  @override
   String get cancel => 'Cancelar';
 
   @override
-  String get share => 'Compartir !';
+  String get howToPlay => 'Cómo jugar';
 
   @override
-  String get howToPlay => 'Como jugar';
+  String get reset => 'Reiniciar';
 
   @override
-  String get shareText =>
-      'Estoy jugando Scogger para Android! Pruébalo tu también!';
+  String get eraseTitle => '¿Reiniciar todo el progreso?';
 
   @override
-  String get eraseTitle => 'Cancelar todo el progreso?';
-
-  @override
-  String get eraseText => 'Toda la data será borrada';
+  String get eraseText =>
+      'Se borrarán todas tus estrellas y volverás a empezar desde el nivel 1. Esta acción no se puede deshacer.';
 
   @override
   String get instructions =>
-      'El propósito del juego es borrar las hojas saltando sobre ellas. Puedes saltar hacia adelante, izquierda o derecha pero nunca hacia atrás o diagonal. Completarás el nivel cuando saltes sobre todas las hojas.';
+      'Haz desaparecer todas las hojas saltando sobre ellas. Puedes saltar hacia delante, a la izquierda o a la derecha, pero no hacia atrás ni en diagonal. Completas un nivel al saltar sobre todas las hojas.';
 
   @override
-  String get rateTitle => 'Votar!';
+  String get rateTitle => '¡Valora el juego!';
 
   @override
-  String get rateText => 'Si te gusta este juego, porfavor vota por el!';
+  String get rateText => 'Si te gusta este juego, ¡valóralo, por favor!';
 
   @override
   String get neverShowAgain => 'No volver a mostrar';
 
   @override
-  String get later => 'Recordarme después';
+  String get later => 'Más tarde';
 
   @override
-  String get levelSelect => 'selec. nivel';
+  String get levelSelect => 'Elegir nivel';
 
   @override
   String get next => 'Siguiente';

@@ -5,10 +5,12 @@ import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/extensions.dart';
 import 'package:flame_bloc/flame_bloc.dart';
+import 'package:flutter/services.dart';
 
 import '../../bloc/cubits.dart';
 import '../../bloc/game_bloc.dart';
 import '../../core/board.dart';
+import '../../core/direction.dart';
 import '../../core/rules.dart';
 import '../components/frog.dart';
 import '../components/leaf_button.dart';
@@ -47,7 +49,7 @@ class GameScene extends Component
     _overlay?.removeFromParent();
     _overlay = switch (state.status) {
       GameStatus.idle || GameStatus.playing => null,
-      GameStatus.paused => _PauseOverlay(state.mode),
+      GameStatus.paused => _PauseOverlay(),
       GameStatus.levelComplete => _LevelCompleteOverlay(state.stars),
       GameStatus.gameComplete => _GameCompleteOverlay(),
     };
@@ -60,6 +62,7 @@ class _Pond extends Component
     with
         HasGameReference<ScoggerGame>,
         HasTimeScale,
+        KeyboardHandler,
         FlameBlocListenable<GameBloc, GameState> {
   late final Frog _frog;
   final _leaves = <int, _Leaf>{};
@@ -86,9 +89,7 @@ class _Pond extends Component
         EdgeGroup(
           edge,
           priority: 10,
-          children: [
-            SpriteComponent(sprite: game.sprite(file), position: Vector2(x, y)),
-          ],
+          children: [grass(game, file, position: Vector2(x, y))],
         ),
       LightRays(priority: 11),
     ]);
@@ -100,6 +101,22 @@ class _Pond extends Component
       bloc.state.board.cell,
     );
     if (direction != null) bloc.add(JumpRequested(direction));
+  }
+
+  /// Arrow keys jump once per press. Returns whether other components may also
+  /// handle the key.
+  @override
+  bool onKeyEvent(KeyEvent event, Set<LogicalKeyboardKey> keysPressed) {
+    final direction = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowUp => Direction.up,
+      LogicalKeyboardKey.arrowDown => Direction.down,
+      LogicalKeyboardKey.arrowLeft => Direction.left,
+      LogicalKeyboardKey.arrowRight => Direction.right,
+      _ => null,
+    };
+    if (direction == null) return true;
+    if (event is KeyDownEvent) bloc.add(JumpRequested(direction));
+    return false;
   }
 
   @override
@@ -150,7 +167,8 @@ class _Pond extends Component
 
 class _Leaf extends SpriteComponent
     with HasGameReference<ScoggerGame>, HasVisibility {
-  _Leaf(this._cell) : super(priority: 4);
+  /// The artwork is larger than [leafSize], to stay sharp on large screens.
+  _Leaf(this._cell) : super(size: leafSize.toVector2(), priority: 4);
 
   static final _random = Random();
   final int _cell;
@@ -177,6 +195,8 @@ class _Hud extends Component
         FlameBlocListenable<GameBloc, GameState> {
   _Hud() : super(priority: 12);
 
+  static final _buttonSize = Vector2(49, 49.5);
+
   late final Label _number;
 
   @override
@@ -196,6 +216,7 @@ class _Hud extends Component
     final audioButton = SpriteButton(
       frames: game.frames('button_audio.png', 2),
       position: Vector2(671, 5),
+      size: _buttonSize.clone(),
       onPressed: game.sound.toggle,
     );
     void showSound(bool enabled) => audioButton.baseFrame = enabled ? 0 : 1;
@@ -210,17 +231,20 @@ class _Hud extends Component
           SpriteButton(
             frames: game.frames('button_undo.png', 2),
             position: Vector2(554, 5),
+            size: _buttonSize.clone(),
             onPressed: () => bloc.add(const JumpUndone()),
           ),
           SpriteButton(
             frames: game.frames('button_pause.png', 2),
             position: Vector2(614, 5),
+            size: _buttonSize.clone(),
             onPressed: () => bloc.add(const GamePaused()),
           ),
           audioButton,
           SpriteButton(
             frames: game.frames('button_retry.png', 2),
             position: Vector2(732, 5),
+            size: _buttonSize.clone(),
             onPressed: () => bloc.add(const LevelRetried()),
           ),
         ],
@@ -238,7 +262,7 @@ class _Hud extends Component
 
   @override
   void onNewState(GameState state) =>
-      _number.text = '${state.number}/${state.total}';
+      _number.text = '${state.number}/$levelCount';
 }
 
 /// Panel behind the buttons. It reaches the corner of the screen, even when a
@@ -280,10 +304,12 @@ class _LevelCompleteOverlay extends Component
       SpriteComponent(
         sprite: game.sprite('splash_levelcomplete.png'),
         position: Vector2(165, 50.7),
+        size: Vector2(470, 284),
       ),
       SpriteComponent(
         sprite: game.frames('starsbig.png', 3)[_stars - 1],
-        position: Vector2(355, 222.7),
+        position: Vector2(437.6, 60.2),
+        size: Vector2(196, 63),
       ),
       Label(
         l10n.wellDone,
@@ -324,17 +350,17 @@ class _LevelCompleteOverlay extends Component
 }
 
 class _PauseOverlay extends Component with HasGameReference<ScoggerGame> {
-  _PauseOverlay(this._mode);
-
-  final GameMode _mode;
-
   @override
   void onLoad() {
     final l10n = game.l10n;
-    final hasLevelSelect = _mode == GameMode.hundred;
     addAll([
       TapArea.fullScreen(),
-      Backdrop('bg_pausescreen.png'),
+      Backdrop('bg_pause.jpg'),
+      SpriteComponent(
+        sprite: game.sprite('splash_pause.png'),
+        position: Vector2(78.5, 38.3),
+        size: Vector2(638.4, 342.7),
+      ),
       Label(
         l10n.pause,
         fontSize: 90,
@@ -344,18 +370,17 @@ class _PauseOverlay extends Component with HasGameReference<ScoggerGame> {
       ),
       LeafButton(
         text: l10n.resume,
-        slot: hasLevelSelect ? -1 : -0.625,
+        slot: -1,
         onPressed: () => game.gameBloc.add(const GameResumed()),
       ),
-      if (hasLevelSelect)
-        LeafButton(
-          text: l10n.levelSelect,
-          slot: 0,
-          onPressed: () => _leave(game, AppScreen.levelSelect),
-        ),
+      LeafButton(
+        text: l10n.levelSelect,
+        slot: 0,
+        onPressed: () => _leave(game, AppScreen.levelSelect),
+      ),
       LeafButton(
         text: l10n.mainMenu,
-        slot: hasLevelSelect ? 1 : 0.625,
+        slot: 1,
         onPressed: () => _leave(game, AppScreen.title),
       ),
     ]);
@@ -371,14 +396,19 @@ class _GameCompleteOverlay extends Component
   void onLoad() {
     addAll([
       Backdrop('bg_titlescreen.jpg'),
-      _FadedPicture('bg_gamecomplete.png'),
+      _FadedPicture('bg_game_complete.jpg'),
       ...edgeGrass(game),
+      SpriteComponent(
+        sprite: game.sprite('splash_game_complete.png'),
+        size: Vector2(canvasWidth, canvasHeight),
+      ),
       Label(
         game.l10n.congratulations,
         fontSize: 34,
         color: orangeTextColor,
-        maxWidth: 260,
-        position: Vector2(136, 309),
+        maxWidth: 250,
+        position: Vector2(277, 309),
+        anchor: Anchor.topCenter,
       ),
       TapArea.fullScreen(
         onTap: (_) {
@@ -397,7 +427,7 @@ class _GameCompleteOverlay extends Component
 
 /// Canvas-sized picture that fades out where the screen continues beyond it.
 class _FadedPicture extends SpriteComponent with HasGameReference<ScoggerGame> {
-  _FadedPicture(this._file);
+  _FadedPicture(this._file) : super(size: Vector2(canvasWidth, canvasHeight));
 
   static const _fade = 60.0;
   final String _file;

@@ -12,7 +12,7 @@ import 'helpers.dart';
 
 void main() {
   test('all 100 levels are well formed, unique and solvable', () {
-    expect(levels, hasLength(hundredLength));
+    expect(levels, hasLength(levelCount));
     expect(levels.map((l) => Board.fromLevel(l)).toSet(), hasLength(100));
     for (final (i, level) in levels.indexed) {
       expect(level.rows, hasLength(gridSize));

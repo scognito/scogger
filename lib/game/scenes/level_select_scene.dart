@@ -1,39 +1,57 @@
 import 'package:flame/components.dart';
+import 'package:flame/effects.dart';
+import 'package:flame/events.dart';
 import 'package:flame_bloc/flame_bloc.dart';
+import 'package:flutter/animation.dart' show Curves;
 import 'package:flutter/painting.dart' show Color;
 
 import '../../bloc/cubits.dart';
 import '../../bloc/game_bloc.dart';
 import '../../core/rules.dart';
 import '../../data/progress.dart';
+import '../components/leaf_button.dart';
 import '../components/screen_edges.dart';
 import '../components/sprites.dart';
 import '../layout.dart';
 import '../scogger_game.dart';
 
 const _white = Color(0xFFFFFFFF);
+const _buttonSize = 68.0;
+const _smallScale = 0.75;
 
 /// Pages of 20 levels, with the stars earned so far.
 class LevelSelectScene extends Component
     with
         HasGameReference<ScoggerGame>,
         FlameBlocListenable<LevelSelectCubit, int> {
-  final _tiles = Component();
+  static const _slideSeconds = 0.3;
+
+  final _pages = Component();
+  PositionComponent? _page;
+  int _shownPage = 0;
+  final _reset = EdgeGroup(Anchor.bottomRight, avoidCutout: true);
   late final Label _pageLabel;
 
   @override
   void onLoad() {
-    const arrowY = (canvasHeight - 68) / 2;
+    const arrowY = (canvasHeight - _buttonSize) / 2;
     addAll([
       Backdrop('bg_water.png'),
+      _SwipeArea(
+        onLeft: game.levelSelect.nextPage,
+        onRight: game.levelSelect.previousPage,
+      ),
+      _pages,
       SpriteButton(
         frames: game.frames('button_arrow_left.png', 2),
         position: Vector2(20, arrowY),
+        size: Vector2.all(_buttonSize),
         onPressed: game.levelSelect.previousPage,
       ),
       SpriteButton(
         frames: game.frames('button_arrow_right.png', 2),
         position: Vector2(canvasWidth - 88, arrowY),
+        size: Vector2.all(_buttonSize),
         onPressed: game.levelSelect.nextPage,
       ),
       _pageLabel = Label(
@@ -43,22 +61,83 @@ class LevelSelectScene extends Component
         position: Vector2(canvasWidth / 2, 420),
         anchor: Anchor.topCenter,
       ),
-      _tiles,
+      EdgeGroup(
+        Anchor.bottomLeft,
+        avoidCutout: true,
+        children: [
+          _smallButton(
+            game.l10n.mainMenu,
+            x: 8,
+            onPressed: () => game.navigation.show(AppScreen.title),
+          ),
+        ],
+      ),
+      _reset,
+      FlameBlocListener<ProgressCubit, Progress>(
+        bloc: game.progress,
+        onNewState: (_) => _show(),
+      ),
     ]);
   }
 
+  /// Button in a bottom corner. Its shadow falls outside the screen.
+  Component _smallButton(
+    String text, {
+    required double x,
+    required void Function() onPressed,
+  }) => LeafButton(text: text, slot: 0, withTongue: false, onPressed: onPressed)
+    ..position = Vector2(x, 427)
+    ..scale = Vector2.all(_smallScale);
+
   @override
-  void onInitialState(int state) => onNewState(state);
+  void onInitialState(int state) => _show();
 
   @override
   void onNewState(int state) {
-    _pageLabel.text = '${state + 1}/${LevelSelectCubit.pageCount}';
-    _tiles.removeAll(_tiles.children);
+    final leaving = _page;
+    final direction = (state - _shownPage).sign;
+    _show(keepOld: true);
+    final distance = Vector2(direction * game.visibleArea.width, 0);
+    if (leaving != null) {
+      leaving
+        ..removeAll(leaving.children.whereType<Effect>())
+        ..add(_slide(-distance, onComplete: leaving.removeFromParent));
+    }
+    _page!
+      ..position = distance
+      ..add(_slide(-distance));
+  }
+
+  Effect _slide(Vector2 distance, {void Function()? onComplete}) =>
+      MoveByEffect(
+        distance,
+        EffectController(duration: _slideSeconds, curve: Curves.easeOutCubic),
+        onComplete: onComplete,
+      );
+
+  /// Builds the current page, in place of the old one unless that slides out.
+  void _show({bool keepOld = false}) {
+    final page = bloc.state;
+    _pageLabel.text = '${page + 1}/${LevelSelectCubit.pageCount}';
+    if (!keepOld) _pages.removeAll(_pages.children);
+    _shownPage = page;
+    final tiles = _page = PositionComponent();
+    _pages.add(tiles);
     final progress = game.progress.state;
+    _reset.removeAll(_reset.children);
+    if (!progress.isEmpty) {
+      _reset.add(
+        _smallButton(
+          game.l10n.reset,
+          x: canvasWidth - 8 - 150 * _smallScale,
+          onPressed: game.actions.confirmErase,
+        ),
+      );
+    }
     for (var i = 0; i < LevelSelectCubit.levelsPerPage; i++) {
-      _tiles.add(
+      tiles.add(
         _tile(
-          state * LevelSelectCubit.levelsPerPage + i,
+          page * LevelSelectCubit.levelsPerPage + i,
           Vector2(122 + 122.0 * (i % 5), 38 + 102.0 * (i ~/ 5)),
           progress,
         ),
@@ -68,13 +147,14 @@ class LevelSelectScene extends Component
 
   Component _tile(int index, Vector2 position, Progress progress) {
     final unlocked = progress.isUnlocked(index);
-    final stars = progress.hundred[index];
+    final stars = progress.stars[index];
     return SpriteButton(
         frames: game.frames('button_icon_level.png', 4),
         position: position,
+        size: Vector2.all(_buttonSize),
         onPressed: () {
           if (!unlocked) return;
-          game.gameBloc.add(HundredLevelStarted(index));
+          game.gameBloc.add(LevelStarted(index));
           game.navigation.show(AppScreen.game);
         },
       )
@@ -93,8 +173,42 @@ class LevelSelectScene extends Component
           SpriteComponent(
             sprite: game.frames('stars.png', 3)[stars - 1],
             position: Vector2(34, 68),
+            size: Vector2(102, 43),
             anchor: Anchor.center,
           ),
       ]);
+  }
+}
+
+/// Covers the whole screen and reports horizontal swipes. Taps on the levels
+/// are not affected.
+class _SwipeArea extends PositionComponent with DragCallbacks {
+  _SwipeArea({required this.onLeft, required this.onRight});
+
+  static const _minDistance = 60.0;
+
+  final void Function() onLeft;
+  final void Function() onRight;
+  final _moved = Vector2.zero();
+
+  @override
+  bool containsLocalPoint(Vector2 point) => true;
+
+  @override
+  void onDragStart(DragStartEvent event) {
+    super.onDragStart(event);
+    _moved.setZero();
+  }
+
+  @override
+  void onDragUpdate(DragUpdateEvent event) => _moved.add(event.localDelta);
+
+  @override
+  void onDragEnd(DragEndEvent event) {
+    super.onDragEnd(event);
+    if (_moved.x.abs() < _minDistance || _moved.x.abs() < _moved.y.abs()) {
+      return;
+    }
+    _moved.x < 0 ? onLeft() : onRight();
   }
 }

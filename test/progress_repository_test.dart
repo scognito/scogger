@@ -10,18 +10,13 @@ import 'helpers.dart';
 String legacyList(List<int> values) => values.map((v) => '$v|').join();
 
 void main() {
-  final hundred = [3, 2, 1, ...List.filled(97, notPlayed)];
+  final stars = [3, 2, 1, ...List.filled(97, notPlayed)];
 
   test('imports a 1.1 save, and only once', () async {
     final repository = await loadRepository(
-      legacy: {
-        'keyLevel10': legacyList([5, 7, ...List.filled(8, notPlayed)]),
-        'keyLevel100s': legacyList(hundred),
-        'voted': 1,
-      },
+      legacy: {'keyLevel100s': legacyList(stars), 'voted': 1},
     );
-    expect(repository.progress.ten.take(3), [5, 7, notPlayed]);
-    expect(repository.progress.hundred, hundred);
+    expect(repository.progress.stars, stars);
     expect(repository.ratingDismissed, isTrue);
 
     await repository.save(Progress.empty());
@@ -33,7 +28,7 @@ void main() {
 
   test('converts the 1.0 format', () async {
     final repository = await loadRepository(legacy: {'keyLevel100': 2});
-    expect(repository.progress.hundred.take(3), [1, 1, notPlayed]);
+    expect(repository.progress.stars.take(3), [1, 1, notPlayed]);
   });
 
   test('treats a malformed save as empty', () async {
@@ -51,27 +46,24 @@ void main() {
     final repository = await ProgressRepository.load(
       readLegacy: () async => {'keyLevel100': 1},
     );
-    expect(repository.progress.hundred.first, 1);
+    expect(repository.progress.stars.first, 1);
   });
 
-  test('erasing one mode keeps the other (defect 1)', () async {
+  test('saved stars are still there after a restart', () async {
     final repository = await loadRepository();
-    await repository.save(Progress.empty().withTen(0, 4).withHundred(0, 3));
-    await repository.save(repository.progress.erased(GameMode.ten));
-
+    await repository.save(Progress.empty().withStars(0, 3));
     final reloaded = await ProgressRepository.load(
       readLegacy: () async => const {},
     );
-    expect(reloaded.progress.ten.first, notPlayed);
-    expect(reloaded.progress.hundred.first, 3);
+    expect(reloaded.progress.stars.take(2), [3, notPlayed]);
   });
 
   test('unlocks played levels and the first unplayed one', () {
-    final progress = Progress.empty().withHundred(0, 1);
+    final progress = Progress.empty().withStars(0, 1);
     expect(
       [for (var i = 0; i < 3; i++) progress.isUnlocked(i)],
       [true, true, false],
     );
-    expect(progress.withHundred(0, 3).withHundred(0, 2).hundred.first, 3);
+    expect(progress.withStars(0, 3).withStars(0, 2).stars.first, 3);
   });
 }

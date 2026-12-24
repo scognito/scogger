@@ -13,7 +13,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get appName => 'Scogger';
 
   @override
-  String get start => 'Inizio';
+  String get start => 'Inizia';
 
   @override
   String get level => 'Livello';
@@ -22,7 +22,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get wellDone => 'Ottimo!';
 
   @override
-  String get congratulations => 'Congratulazioni !';
+  String get congratulations => 'Congratulazioni!';
 
   @override
   String get levelComplete => 'Livello completato';
@@ -34,7 +34,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get resume => 'Riprendi';
 
   @override
-  String get mainMenu => 'Menu Principale';
+  String get mainMenu => 'Menu principale';
 
   @override
   String get credits => 'Riconoscimenti';
@@ -49,36 +49,27 @@ class AppLocalizationsIt extends AppLocalizations {
   String get graphics => 'Grafica';
 
   @override
-  String get lvl100 => '100 livelli';
-
-  @override
-  String get lvl10 => '10 livelli';
-
-  @override
   String get cancel => 'Annulla';
-
-  @override
-  String get share => 'Condividi !';
 
   @override
   String get howToPlay => 'Come si gioca';
 
   @override
-  String get shareText =>
-      'Sto giocando a Scogger per Android! Provalo anche tu!';
+  String get reset => 'Azzera';
 
   @override
-  String get eraseTitle => 'Cancellare tutti i progressi?';
+  String get eraseTitle => 'Azzerare tutti i progressi?';
 
   @override
-  String get eraseText => 'Tutti i dati del gioco verranno cancellati';
+  String get eraseText =>
+      'Tutte le stelle verranno cancellate e ricomincerai dal livello 1. L\'operazione non può essere annullata.';
 
   @override
   String get instructions =>
-      'Elimina ogni foglia saltandoci sopra. Puoi muovere la rana in avanti orizzontalmente o verticalmente ma non in diagonale o indietro. Dopo che salti sopra a una foglia, essa sparirà.. Completi il livello saltando su tutte le foglie.';
+      'Fai sparire tutte le foglie saltandoci sopra. Puoi saltare in avanti, a sinistra o a destra, ma non indietro o in diagonale. Completi un livello saltando su tutte le foglie.';
 
   @override
-  String get rateTitle => 'Vota!';
+  String get rateTitle => 'Vota il gioco!';
 
   @override
   String get rateText => 'Se ti piace questo gioco, per favore votalo!';
@@ -87,10 +78,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get neverShowAgain => 'Non mostrare più';
 
   @override
-  String get later => 'Dopo';
+  String get later => 'Più tardi';
 
   @override
-  String get levelSelect => 'sel. livello';
+  String get levelSelect => 'Scegli livello';
 
   @override
   String get next => 'Avanti';

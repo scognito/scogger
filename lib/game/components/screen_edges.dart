@@ -73,6 +73,22 @@ class EdgeGroup extends PositionComponent with HasGameReference<ScoggerGame> {
   };
 }
 
+/// Grass artwork, drawn at 5 times the size of the canvas.
+SpriteComponent grass(
+  ScoggerGame game,
+  String file, {
+  required Vector2 position,
+  Anchor anchor = Anchor.topLeft,
+}) {
+  final sprite = game.sprite(file);
+  return SpriteComponent(
+    sprite: sprite,
+    position: position,
+    size: sprite.srcSize / 5,
+    anchor: anchor,
+  );
+}
+
 /// Tall grass in the bottom corners of the screen.
 List<Component> edgeGrass(ScoggerGame game, {int priority = 0}) => [
   for (final (file, edge) in const [
@@ -83,8 +99,9 @@ List<Component> edgeGrass(ScoggerGame game, {int priority = 0}) => [
       edge,
       priority: priority,
       children: [
-        SpriteComponent(
-          sprite: game.sprite(file),
+        grass(
+          game,
+          file,
           position: Vector2(edge.x * canvasWidth, canvasHeight),
           anchor: edge,
         ),

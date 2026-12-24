@@ -34,6 +34,9 @@ Conventions:
 - Components read state and send events; they never decide rules or save data. `ScoggerGame` is recreated when the language changes, so it must not hold state.
 - `GameBloc._start()` builds a new state with every counter at zero, so nothing carries over between levels.
 - A jump has two steps: `JumpRequested` changes the board, and `JumpLanded` comes from the animation. Completion is only checked on landing.
+- In debug builds, holding Credits shows the game complete screen.
+- Back, Escape and a swipe from the left edge all call `goBack()`. The swipe is ignored while playing.
+- iOS and the web have no Exit button. On the web, audio starts with the first click, tap or key press, because browsers block it before.
 - Movement uses pixels per second and `dt`, never pixels per frame.
 - Every sound goes through `SoundCubit`, so that mute always applies.
 - Import `package:material_ui/material_ui.dart`, not `package:flutter/material.dart`.
@@ -41,8 +44,8 @@ Conventions:
 ## Game rules
 
 - The frog jumps to the nearest remaining leaf in a direction, across any gap, and cannot reverse.
-- **10 levels:** random levels with rising difficulty. A completed run starts again.
-- **100 levels:** in order, with 1 to 3 stars.
+- There are 100 levels, played in order, with 1 to 3 stars each. The 10-level mode of version 1.x was removed.
+- Progress can be reset on the level select screen, after a confirmation.
 - Stars start at 3, minimum 1. Levels 1-32 lose one each for any undo, any retry and more than 60 seconds. Levels 33-66 lose one each for more than 2 undos and any retry. Levels 67-100 always give 3.
 
 ## Saved data
@@ -51,7 +54,8 @@ Conventions:
 
 ## Before publishing
 
-- **Replace the music.** The MIDI files are temporary, and some come from commercial games. The tracks are listed in `MusicTrack`. MIDI does not play on iOS.
+- **Replace the music.** The tracks are temporary, and some come from commercial games. They are listed in `MusicTrack`, and were made from the MIDI files in `art/music`. Use M4A (AAC), which plays on every platform.
+- Set the App Store ID in `_appStoreUrl` (`game_page.dart`), and the signing team in the iOS and macOS projects.
 - Confirm the rights for the font (Timotheos 2.10) and the sound effects.
 - Add `android/key.properties` with the signing key. Without it, release builds use the debug key, which Google Play rejects. Never commit keys.
 - The launcher icon was made from the title artwork; Google Play also needs a 512 px version.

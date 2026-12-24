@@ -3,15 +3,17 @@ import 'dart:math';
 
 import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 
 /// Temporary tracks from the original game: they must be replaced before the
-/// app is published. Android plays MIDI files, iOS does not.
+/// app is published. They were made from the MIDI files in `art/music`.
 enum MusicTrack {
-  title('titlescreen.mid'),
-  pondA('music0.mid'),
-  pondB('music2.mid'),
-  levelComplete('clear.mid', loops: false),
-  gameComplete('gamecomplete.mid', loops: false);
+  title('titlescreen.m4a'),
+  pondA('music0.m4a'),
+  pondB('music2.m4a'),
+  levelComplete('clear.m4a', loops: false),
+  gameComplete('gamecomplete.m4a', loops: false);
 
   const MusicTrack(this.file, {this.loops = true});
 
@@ -39,37 +41,72 @@ abstract interface class AudioService {
 }
 
 class FlameAudioService implements AudioService {
-  FlameAudioService._(this._pools);
+  FlameAudioService._(this._queue);
 
   static const _volume = 0.2;
 
   static Future<FlameAudioService> load() async {
-    final pools = <String, AudioPool>{};
-    for (final file in SoundEffect.values.expand((e) => e.files)) {
-      try {
-        pools[file] = await FlameAudio.createPool(file, maxPlayers: 2);
-      } on Exception catch (e) {
-        debugPrint('Cannot load $file: $e');
-      }
+    final unlocked = kIsWeb ? _firstInteraction() : Future<void>.value();
+    final service = FlameAudioService._(unlocked);
+    if (kIsWeb) {
+      unawaited(unlocked.then((_) => service._loadEffects()));
+    } else {
+      await service._loadEffects();
     }
-    final service = FlameAudioService._(pools);
     await service._music.setAudioContext(
       AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build(),
     );
     return service;
   }
 
-  final Map<String, AudioPool> _pools;
+  /// Browsers block sound until the player clicks, taps or presses a key.
+  static Future<void> _firstInteraction() {
+    final done = Completer<void>();
+    final pointers = GestureBinding.instance.pointerRouter;
+    final keyboard = HardwareKeyboard.instance;
+    late final PointerRoute onPointer;
+    late final KeyEventCallback onKey;
+    void finish() {
+      pointers.removeGlobalRoute(onPointer);
+      keyboard.removeHandler(onKey);
+      done.complete();
+    }
+
+    // On touch screens, only the end of a touch counts.
+    onPointer = (event) {
+      if (event is PointerUpEvent) finish();
+    };
+    onKey = (_) {
+      finish();
+      return false;
+    };
+    pointers.addGlobalRoute(onPointer);
+    keyboard.addHandler(onKey);
+    return done.future;
+  }
+
+  Future<void> _loadEffects() async {
+    for (final file in SoundEffect.values.expand((e) => e.files)) {
+      try {
+        _pools[file] = await FlameAudio.createPool(file, maxPlayers: 2);
+      } on Object catch (e) {
+        debugPrint('Cannot load $file: $e');
+      }
+    }
+  }
+
+  final _pools = <String, AudioPool>{};
   final _music = AudioPlayer()..audioCache = FlameAudio.audioCache;
   final _random = Random();
-  Future<void> _queue = Future.value();
+  Future<void> _queue;
 
   /// Runs music commands one at a time, so that quick changes cannot overlap.
   Future<void> _enqueue(Future<void> Function() action) =>
       _queue = _queue.then((_) async {
         try {
           await action();
-        } on Exception catch (e) {
+        } on Object catch (e) {
+          // Browser errors are not Exceptions.
           debugPrint('Music error: $e'); // Never fatal: play without music.
         }
       });
@@ -97,7 +134,7 @@ class FlameAudioService implements AudioService {
     final file = effect.files[_random.nextInt(effect.files.length)];
     try {
       await _pools[file]?.start(volume: _volume);
-    } on Exception catch (e) {
+    } on Object catch (e) {
       debugPrint('Cannot play $file: $e');
     }
   }

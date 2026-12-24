@@ -1,5 +1,6 @@
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,12 +10,12 @@ import 'package:scogger/bloc/cubits.dart';
 import 'package:scogger/bloc/game_bloc.dart';
 import 'package:scogger/core/board.dart';
 import 'package:scogger/core/direction.dart';
-import 'package:scogger/core/rules.dart';
 import 'package:scogger/data/audio_service.dart';
 import 'package:scogger/data/progress.dart';
 import 'package:scogger/data/progress_repository.dart';
 import 'package:scogger/game/components/frog.dart';
 import 'package:scogger/game/components/leaf_button.dart';
+import 'package:scogger/game/components/sprites.dart';
 import 'package:scogger/game/layout.dart';
 import 'package:scogger/game/scogger_game.dart';
 
@@ -121,8 +122,7 @@ void main() {
     await robot.openMenu();
     expect(robot.bloc<TitleCubit>().state.menu, TitleMenu.main);
 
-    await robot.tapSlot(-1); // Start
-    await robot.tapSlot(0); // 100 levels
+    await robot.tapSlot(-1.275); // Start
     expect(robot.bloc<NavigationCubit>().state, AppScreen.levelSelect);
     await robot.tap(300, 70); // Level 2 is locked.
     expect(robot.bloc<NavigationCubit>().state, AppScreen.levelSelect);
@@ -138,7 +138,7 @@ void main() {
     }
     expect(robot.state.status, GameStatus.levelComplete);
     expect(robot.audio.music, MusicTrack.levelComplete);
-    expect(robot.bloc<ProgressCubit>().state.hundred.first, greaterThan(0));
+    expect(robot.bloc<ProgressCubit>().state.stars.first, greaterThan(0));
 
     await robot.tapSlot(1); // Next
     expect(robot.state.number, 2);
@@ -148,7 +148,7 @@ void main() {
   testWidgets('taps land correctly on a wide screen', (tester) async {
     final robot = await Robot.launch(tester, size: const Size(1200, 540));
     await robot.openMenu();
-    await robot.tapSlot(0); // Credits
+    await robot.tapSlot(0.425); // Credits
     expect(robot.bloc<TitleCubit>().state.dialog, TitleDialog.credits);
     await robot.back();
     expect(robot.bloc<TitleCubit>().state.dialog, TitleDialog.none);
@@ -174,7 +174,7 @@ void main() {
       expect(camera.left, closeTo(area.left, 0.01));
       expect(camera.bottom, closeTo(area.bottom, 0.01));
 
-      robot.bloc<GameBloc>().add(const HundredLevelStarted(0));
+      robot.bloc<GameBloc>().add(const LevelStarted(0));
       robot.bloc<NavigationCubit>().show(AppScreen.game);
       await robot.wait(0.2);
       // The buttons follow the corner of the screen, clear of the cutout.
@@ -196,7 +196,7 @@ void main() {
     tester,
   ) async {
     final robot = await Robot.launch(tester);
-    robot.bloc<GameBloc>().add(const HundredLevelStarted(0));
+    robot.bloc<GameBloc>().add(const LevelStarted(0));
     robot.bloc<NavigationCubit>().show(AppScreen.game);
     await robot.wait(0.2);
     final direction = solve(robot.state.level)!.first;
@@ -211,11 +211,41 @@ void main() {
     expect(frog.position.x, closeTo(area.center.dx, 0.01));
   });
 
+  testWidgets('arrow keys move the frog, but not while paused', (tester) async {
+    final robot = await Robot.launch(tester);
+    robot.bloc<GameBloc>().add(const LevelStarted(0));
+    robot.bloc<NavigationCubit>().show(AppScreen.game);
+    await robot.wait(0.2);
+    Future<void> press(Direction direction) async {
+      await tester.sendKeyEvent(switch (direction) {
+        Direction.up => LogicalKeyboardKey.arrowUp,
+        Direction.down => LogicalKeyboardKey.arrowDown,
+        Direction.left => LogicalKeyboardKey.arrowLeft,
+        Direction.right => LogicalKeyboardKey.arrowRight,
+      });
+      await robot.wait(1.2);
+    }
+
+    final solution = solve(robot.state.level)!;
+    await robot.back();
+    final start = robot.state.board;
+    await press(solution.first);
+    expect(robot.state.board, start);
+    await robot.back();
+
+    for (final direction in solution) {
+      final before = robot.state.board;
+      await press(direction);
+      expect(robot.state.board, before.jump(direction));
+    }
+    expect(robot.state.status, GameStatus.levelComplete);
+  });
+
   testWidgets('pause works again after resuming, with music (defect 5)', (
     tester,
   ) async {
     final robot = await Robot.launch(tester);
-    robot.bloc<GameBloc>().add(const HundredLevelStarted(0));
+    robot.bloc<GameBloc>().add(const LevelStarted(0));
     robot.bloc<NavigationCubit>().show(AppScreen.game);
     await robot.wait(0.2);
 
@@ -233,24 +263,19 @@ void main() {
     expect(robot.audio.music, MusicTrack.pondA);
   });
 
-  testWidgets('no hidden button on the 10-level pause (defect 6)', (
-    tester,
-  ) async {
+  testWidgets('iOS has no Exit button', (tester) async {
     final robot = await Robot.launch(tester);
-    robot.bloc<GameBloc>().add(const TenRunStarted());
-    robot.bloc<NavigationCubit>().show(AppScreen.game);
-    await robot.wait(0.2);
-    await robot.back();
-    expect(robot.all<LeafButton>(), hasLength(2));
-    await robot.tapSlot(0);
-    await robot.tap(75, 390);
-    expect(robot.bloc<NavigationCubit>().state, AppScreen.game);
-    expect(robot.state.status, GameStatus.paused);
-  });
+    await robot.openMenu();
+    expect(robot.all<LeafButton>().map((b) => b.text), [
+      'Start',
+      'How to play',
+      'Credits',
+    ]);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('mute silences effects and survives a pause', (tester) async {
     final robot = await Robot.launch(tester);
-    robot.bloc<GameBloc>().add(const HundredLevelStarted(0));
+    robot.bloc<GameBloc>().add(const LevelStarted(0));
     robot.bloc<NavigationCubit>().show(AppScreen.game);
     await robot.wait(0.2);
     await robot.tap(695, 30); // Audio button
@@ -267,7 +292,7 @@ void main() {
 
   testWidgets('going to the background pauses the level', (tester) async {
     final robot = await Robot.launch(tester);
-    robot.bloc<GameBloc>().add(const HundredLevelStarted(0));
+    robot.bloc<GameBloc>().add(const LevelStarted(0));
     robot.bloc<NavigationCubit>().show(AppScreen.game);
     await robot.wait(0.2);
     for (final state in [
@@ -284,27 +309,140 @@ void main() {
     expect(robot.state.status, GameStatus.paused);
   });
 
-  testWidgets('erasing one mode in the dialog keeps the other', (tester) async {
+  testWidgets('swiping from the left edge goes back, except while playing', (
+    tester,
+  ) async {
+    final robot = await Robot.launch(tester);
+    Future<void> swipe(double x) async {
+      await tester.dragFrom(Offset(x, 300), const Offset(200, 0));
+      await robot.wait(0.1);
+    }
+
+    final navigation = robot.bloc<NavigationCubit>()
+      ..show(AppScreen.levelSelect);
+    await robot.wait(0.2);
+    await swipe(400);
+    expect(navigation.state, AppScreen.levelSelect);
+    await swipe(10);
+    expect(navigation.state, AppScreen.title);
+
+    robot.bloc<GameBloc>().add(const LevelStarted(0));
+    navigation.show(AppScreen.game);
+    await robot.wait(0.2);
+    await swipe(10);
+    expect(robot.state.status, GameStatus.playing);
+  });
+
+  testWidgets('swiping changes the page of levels', (tester) async {
+    final robot = await Robot.launch(tester);
+    robot.bloc<NavigationCubit>().show(AppScreen.levelSelect);
+    await robot.wait(0.2);
+    final page = robot.bloc<LevelSelectCubit>();
+    Future<void> swipe(Offset from, Offset by) async {
+      await tester.dragFrom(from, by);
+      await robot.wait(0.1);
+    }
+
+    const levelOne = Offset(156, 70);
+    await swipe(levelOne, const Offset(200, 0));
+    expect(page.state, 0, reason: 'there is no earlier page');
+    await swipe(const Offset(600, 70), const Offset(-200, 0));
+    expect(page.state, 1);
+    await swipe(const Offset(400, 100), const Offset(-70, 200));
+    expect(page.state, 1, reason: 'mostly vertical');
+    await swipe(levelOne, const Offset(200, 0));
+    expect(page.state, 0);
+    expect(robot.bloc<NavigationCubit>().state, AppScreen.levelSelect);
+
+    // From the edge, a swipe goes back instead.
+    page.nextPage();
+    await swipe(const Offset(10, 300), const Offset(200, 0));
+    expect(page.state, 1);
+    expect(robot.bloc<NavigationCubit>().state, AppScreen.title);
+  });
+
+  testWidgets('pages slide, even when changed quickly', (tester) async {
+    final robot = await Robot.launch(tester);
+    robot.bloc<NavigationCubit>().show(AppScreen.levelSelect);
+    await robot.wait(0.2);
+    const arrows = 2;
+    const perPage = LevelSelectCubit.levelsPerPage;
+    expect(robot.all<SpriteButton>(), hasLength(arrows + perPage));
+
+    final page = robot.bloc<LevelSelectCubit>()..nextPage();
+    await robot.wait(0.1);
+    expect(robot.all<SpriteButton>(), hasLength(arrows + 2 * perPage));
+    page
+      ..nextPage()
+      ..previousPage();
+    await robot.wait(0.5);
+    final tiles = robot.all<SpriteButton>().where(
+      (b) => b.absolutePosition.y < 40,
+    );
+    expect(robot.all<SpriteButton>(), hasLength(arrows + perPage));
+    expect(tiles.first.absolutePosition.x, closeTo(122, 0.01));
+  });
+
+  testWidgets('holding Credits previews the end of the game', (tester) async {
+    final robot = await Robot.launch(tester);
+    await robot.openMenu();
+    final touch = await tester.startGesture(const Offset(485, 355));
+    await robot.wait(1);
+    expect(robot.state.status, GameStatus.gameComplete);
+    expect(robot.bloc<NavigationCubit>().state, AppScreen.game);
+    await touch.up();
+    await robot.wait(0.1);
+    expect(robot.bloc<TitleCubit>().state.dialog, TitleDialog.none);
+
+    await robot.wait(3);
+    await robot.tap(400, 240);
+    expect(robot.bloc<NavigationCubit>().state, AppScreen.title);
+    expect(robot.bloc<ProgressCubit>().state.isEmpty, isTrue);
+  });
+
+  testWidgets('Escape goes back', (tester) async {
+    final robot = await Robot.launch(tester);
+    robot.bloc<NavigationCubit>().show(AppScreen.levelSelect);
+    await robot.wait(0.2);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await robot.wait(0.1);
+    expect(robot.bloc<NavigationCubit>().state, AppScreen.title);
+  });
+
+  testWidgets('resetting progress needs a confirmation', (tester) async {
     final robot = await Robot.launch(
       tester,
-      progress: Progress.empty().withTen(0, 1).withHundred(0, 2),
+      progress: Progress.empty().withStars(0, 2),
     );
-    await robot.openMenu();
-    await robot.tapSlot(-1); // Start
-    await robot.tap(400, 40); // Poison
+    Progress progress() => robot.bloc<ProgressCubit>().state;
+    robot.bloc<NavigationCubit>().show(AppScreen.levelSelect);
+    robot.bloc<LevelSelectCubit>().nextPage();
+    await robot.wait(0.2);
+
+    await robot.tap(736, 452); // Reset
     await tester.pumpAndSettleGame();
-    await tester.tap(find.text('10 levels'));
-    await robot.wait(0.5);
-    final progress = robot.bloc<ProgressCubit>().state;
-    expect(progress.ten.first, notPlayed);
-    expect(progress.hundred.first, 2);
+    expect(progress().stars.first, 2);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettleGame();
+    expect(progress().stars.first, 2);
+
+    await robot.tap(736, 452);
+    await tester.pumpAndSettleGame();
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettleGame();
+    expect(progress(), Progress.empty());
+    expect(robot.bloc<LevelSelectCubit>().state, 0);
+    // Nothing is left to reset, so only the way back remains.
+    expect(robot.all<LeafButton>().map((b) => b.text), ['Main Menu']);
+    await robot.tap(64, 452);
+    expect(robot.bloc<NavigationCubit>().state, AppScreen.title);
   });
 
   testWidgets('a jump lasts the same at 60 and 120 Hz (defect 7)', (
     tester,
   ) async {
     final robot = await Robot.launch(tester);
-    robot.bloc<GameBloc>().add(const HundredLevelStarted(0));
+    robot.bloc<GameBloc>().add(const LevelStarted(0));
     robot.bloc<NavigationCubit>().show(AppScreen.game);
     await robot.wait(0.2);
     robot.game.pauseEngine();

@@ -2,21 +2,23 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flame/game.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../bloc/cubits.dart';
 import '../bloc/game_bloc.dart';
-import '../core/rules.dart';
 import '../data/progress_repository.dart';
 import '../game/layout.dart';
 import '../game/scogger_game.dart';
 import '../l10n/app_localizations.dart';
+import 'edge_swipe.dart';
 
-const _storeUrl =
+// TODO: replace the zeros with the App Store ID.
+const _appStoreUrl = 'https://apps.apple.com/app/id0000000000';
+const _playStoreUrl =
     'https://play.google.com/store/apps/details?id=it.scognito.scogger';
 
 /// Hosts the Flame game and handles Back, the app lifecycle and dialogs.
@@ -56,7 +58,17 @@ class _GamePageState extends State<GamePage> implements PlatformActions {
     super.dispose();
   }
 
-  void _onBack() {
+  /// Not while playing, when a touch near the edge may be meant for the frog.
+  void _onSwipe() {
+    if (_navigation.state == AppScreen.game &&
+        _game.state.status == GameStatus.playing) {
+      return;
+    }
+    goBack();
+  }
+
+  @override
+  void goBack() {
     switch (_navigation.state) {
       case AppScreen.title:
         _title.back();
@@ -87,42 +99,37 @@ class _GamePageState extends State<GamePage> implements PlatformActions {
     return PopScope(
       canPop: leavesApp,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _onBack();
+        if (!didPop) goBack();
       },
       child: ColoredBox(
         color: waterColor,
-        child: GameWidget.controlled(
-          key: ValueKey(l10n.localeName),
-          gameFactory: () => ScoggerGame(
-            l10n: l10n,
-            actions: this,
-            navigation: _navigation,
-            gameBloc: _game,
-            progress: context.read(),
-            title: _title,
-            levelSelect: context.read(),
-            sound: _sound,
+        child: EdgeSwipe(
+          onBack: _onSwipe,
+          child: GameWidget.controlled(
+            key: ValueKey(l10n.localeName),
+            gameFactory: () => ScoggerGame(
+              l10n: l10n,
+              actions: this,
+              navigation: _navigation,
+              gameBloc: _game,
+              progress: context.read(),
+              title: _title,
+              levelSelect: context.read(),
+              sound: _sound,
+            ),
           ),
         ),
       ),
     );
   }
 
-  @override
-  void exitApp() => unawaited(SystemNavigator.pop());
+  bool get _isIos => defaultTargetPlatform == TargetPlatform.iOS;
 
   @override
-  void share() {
-    final l10n = AppLocalizations.of(context);
-    unawaited(
-      SharePlus.instance.share(
-        ShareParams(
-          text: '${l10n.shareText} $_storeUrl',
-          subject: l10n.appName,
-        ),
-      ),
-    );
-  }
+  bool get canExit => !kIsWeb && !_isIos;
+
+  @override
+  void exitApp() => unawaited(SystemNavigator.pop());
 
   @override
   void openUrl(String url) => unawaited(_launch(url));
@@ -139,6 +146,7 @@ class _GamePageState extends State<GamePage> implements PlatformActions {
   void confirmErase() {
     final l10n = AppLocalizations.of(context);
     final progress = context.read<ProgressCubit>();
+    final levelSelect = context.read<LevelSelectCubit>();
     unawaited(
       showDialog<void>(
         context: context,
@@ -146,20 +154,21 @@ class _GamePageState extends State<GamePage> implements PlatformActions {
           title: Text(l10n.eraseTitle),
           content: Text(l10n.eraseText),
           actions: [
-            for (final (label, mode) in [
-              (l10n.lvl10, GameMode.ten),
-              (l10n.lvl100, GameMode.hundred),
-            ])
-              TextButton(
-                onPressed: () {
-                  unawaited(progress.erase(mode));
-                  Navigator.pop(context);
-                },
-                child: Text(label),
-              ),
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.error,
+                foregroundColor: Theme.of(context).colorScheme.onError,
+              ),
+              onPressed: () {
+                unawaited(progress.erase());
+                levelSelect.firstPage();
+                Navigator.pop(context);
+              },
+              child: Text(l10n.reset),
             ),
           ],
         ),
@@ -194,7 +203,7 @@ class _GamePageState extends State<GamePage> implements PlatformActions {
               onPressed: () {
                 unawaited(repository.dismissRating());
                 Navigator.pop(context);
-                openUrl(_storeUrl);
+                openUrl(_isIos ? _appStoreUrl : _playStoreUrl);
               },
               child: Text(l10n.yes),
             ),
