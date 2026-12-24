@@ -34,7 +34,6 @@ Conventions:
 - Components read state and send events; they never decide rules or save data. `ScoggerGame` is recreated when the language changes, so it must not hold state.
 - `GameBloc._start()` builds a new state with every counter at zero, so nothing carries over between levels.
 - A jump has two steps: `JumpRequested` changes the board, and `JumpLanded` comes from the animation. Completion is only checked on landing.
-- In debug builds, holding Credits shows the game complete screen.
 - Back, Escape and a swipe from the left edge all call `goBack()`. The swipe is ignored while playing.
 - iOS and the web have no Exit button. On the web, audio starts with the first click, tap or key press, because browsers block it before.
 - Movement uses pixels per second and `dt`, never pixels per frame.
@@ -45,6 +44,7 @@ Conventions:
 
 - The frog jumps to the nearest remaining leaf in a direction, across any gap, and cannot reverse.
 - There are 100 levels, played in order, with 1 to 3 stars each. The 10-level mode of version 1.x was removed.
+- When no jump is possible, undo and retry pulse. Until level 1 is completed, arrows show the possible jumps there.
 - Progress can be reset on the level select screen, after a confirmation.
 - Stars start at 3, minimum 1. Levels 1-32 lose one each for any undo, any retry and more than 60 seconds. Levels 33-66 lose one each for more than 2 undos and any retry. Levels 67-100 always give 3.
 

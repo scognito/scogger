@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -5,7 +8,7 @@ import '../bloc/cubits.dart';
 import '../bloc/game_bloc.dart';
 import '../data/audio_service.dart';
 
-/// Plays music and effects in response to what happens in the game.
+/// Plays music and effects, and vibrates, in response to what happens in the game.
 class SoundListener extends StatelessWidget {
   const SoundListener({required this.child, super.key});
 
@@ -30,6 +33,14 @@ class SoundListener extends StatelessWidget {
         listenWhen: (before, after) => !before.isJumping && after.isJumping,
         listener: (context, _) =>
             context.read<SoundCubit>().playEffect(SoundEffect.jump),
+      ),
+      BlocListener<GameBloc, GameState>(
+        // Undoing a jump also ends it, but shortens the history.
+        listenWhen: (before, after) =>
+            before.isJumping &&
+            !after.isJumping &&
+            before.history.length == after.history.length,
+        listener: (_, _) => unawaited(HapticFeedback.lightImpact()),
       ),
       BlocListener<GameBloc, GameState>(
         // A retry changes neither value, so the music carries on.

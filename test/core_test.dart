@@ -53,6 +53,11 @@ void main() {
 
     test('cannot reverse', () => expect(board.jump(Direction.left), isNull));
 
+    test('is stuck when no leaf can be reached', () {
+      expect(board.isStuck, isFalse);
+      expect(board.jump(Direction.right)!.isStuck, isTrue);
+    });
+
     test('needs a leaf', () => expect(board.jump(Direction.down), isNull));
   });
 

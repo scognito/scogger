@@ -1,12 +1,12 @@
+import 'dart:math';
+
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/text.dart';
 import 'package:flame_bloc/flame_bloc.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/painting.dart' show Color, EdgeInsets, TextStyle;
 
 import '../../bloc/cubits.dart';
-import '../../bloc/game_bloc.dart';
 import '../../data/audio_service.dart';
 import '../components/leaf_button.dart';
 import '../components/screen_edges.dart';
@@ -79,6 +79,7 @@ class TitleScene extends Component
       (
         game.l10n.start,
         () {
+          game.levelSelect.showLevel(max(0, game.progress.state.nextLevel));
           game.navigation.show(AppScreen.levelSelect);
           game.actions.maybeAskForRating();
         },
@@ -95,16 +96,8 @@ class TitleScene extends Component
           text: text,
           slot: (i - (buttons.length - 1) / 2) * spacing,
           onPressed: onPressed,
-          onHeld: kDebugMode && text == game.l10n.credits
-              ? _previewGameComplete
-              : null,
         ),
     ];
-  }
-
-  void _previewGameComplete() {
-    game.gameBloc.add(const GameCompletePreviewed());
-    game.navigation.show(AppScreen.game);
   }
 
   /// Panel closed by tapping anywhere.

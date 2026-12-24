@@ -18,9 +18,6 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     on<LevelStarted>(
       (event, emit) => _start(emit, index: event.index, levelsStarted: 1),
     );
-    on<GameCompletePreviewed>(
-      (_, emit) => emit(state.copyWith(status: GameStatus.gameComplete)),
-    );
     on<NextLevelStarted>((_, emit) {
       if (state.status != GameStatus.levelComplete) return;
       _start(

@@ -5,6 +5,8 @@ import 'package:flame/events.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/painting.dart' show TextStyle;
 
+import 'motion.dart';
+
 /// Sprite with smooth scaling, because screens are larger than the artwork.
 class _SmoothSprite extends Sprite {
   _SmoothSprite(super.image, {super.srcPosition, super.srcSize});
@@ -87,7 +89,7 @@ class Label extends TextComponent<TextPaint> {
 }
 
 /// A button whose sheet holds a normal frame followed by a pressed one.
-class SpriteButton extends SpriteComponent with TapCallbacks {
+class SpriteButton extends SpriteComponent with TapCallbacks, PressBounce {
   SpriteButton({
     required this.frames,
     required this.onPressed,
@@ -109,8 +111,10 @@ class SpriteButton extends SpriteComponent with TapCallbacks {
     sprite = frames[frame];
   }
 
-  void showPressed(bool pressed) =>
-      sprite = frames[pressed ? _pressedFrame : _baseFrame];
+  void showPressed(bool pressed) {
+    bouncePressed(pressed);
+    sprite = frames[pressed ? _pressedFrame : _baseFrame];
+  }
 
   int get _pressedFrame =>
       _baseFrame + 1 < frames.length ? _baseFrame + 1 : _baseFrame;

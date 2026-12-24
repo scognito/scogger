@@ -13,6 +13,8 @@ int difficultyOf(int index) => switch (index) {
   _ => 3,
 };
 
+const maxStars = 3;
+
 /// Stars (1 to 3) earned on the level at [index].
 int rate({
   required int index,
@@ -25,6 +27,6 @@ int rate({
     2 => [undos > 2, retries > 0],
     _ => const <bool>[],
   };
-  final stars = 3 - penalties.where((lost) => lost).length;
+  final stars = maxStars - penalties.where((lost) => lost).length;
   return stars < 1 ? 1 : stars;
 }

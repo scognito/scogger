@@ -2,18 +2,22 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:flame/components.dart';
+import 'package:flame/effects.dart';
 import 'package:flame/events.dart';
 import 'package:flame/extensions.dart';
 import 'package:flame_bloc/flame_bloc.dart';
+import 'package:flutter/animation.dart' show Cubic, Curves;
 import 'package:flutter/services.dart';
 
 import '../../bloc/cubits.dart';
 import '../../bloc/game_bloc.dart';
 import '../../core/board.dart';
 import '../../core/direction.dart';
+import '../../core/level.dart' show gridSize;
 import '../../core/rules.dart';
 import '../components/frog.dart';
 import '../components/leaf_button.dart';
+import '../components/motion.dart';
 import '../components/pond.dart';
 import '../components/screen_edges.dart';
 import '../components/sprites.dart';
@@ -66,6 +70,7 @@ class _Pond extends Component
         FlameBlocListenable<GameBloc, GameState> {
   late final Frog _frog;
   final _leaves = <int, _Leaf>{};
+  final _hints = Component(priority: 12);
   GameState? _shown;
   double _second = 0;
 
@@ -76,7 +81,10 @@ class _Pond extends Component
       TapArea.fullScreen(onTap: _onTap),
       for (var i = 0; i < 8; i++) DriftingLeaf(priority: 2),
       _frog = Frog(
-        onLanded: () => game.gameBloc.add(const JumpLanded()),
+        onLanded: () {
+          _leaves[bloc.state.board.cell]?.dip();
+          bloc.add(const JumpLanded());
+        },
         priority: 6,
       ),
       for (var i = 0; i < 4; i++) Fly(toRight: i.isEven, priority: 8),
@@ -92,6 +100,7 @@ class _Pond extends Component
           children: [grass(game, file, position: Vector2(x, y))],
         ),
       LightRays(priority: 11),
+      _hints,
     ]);
   }
 
@@ -142,25 +151,56 @@ class _Pond extends Component
       _frog.place(state.board);
     } else if (shown?.board != state.board) {
       if (state.isJumping) {
-        _frog.jump(state.history.last, state.board);
+        final left = state.history.last;
+        _frog.jump(left, state.board);
+        add(Ripple(position: _centerOf(left.cell), priority: 3));
       } else {
         _frog.place(state.board);
       }
     }
     _showLeaves(state.board);
+    _showHints(state);
   }
+
+  Vector2 _centerOf(int cell) =>
+      (game.boardLayout.leafPosition(cell) & leafSize).center.toVector2();
 
   void _growLeaves(GameState state) {
     removeAll(_leaves.values);
     _leaves
       ..clear()
-      ..addAll({for (final cell in state.level.leaves) cell: _Leaf(cell)});
+      ..addAll({
+        for (final cell in state.level.leaves)
+          cell: _Leaf(cell, delay: _growDelay(cell, state.board)),
+      });
     addAll(_leaves.values);
+  }
+
+  /// Until level 1 has been completed, arrows show where the frog can go.
+  void _showHints(GameState state) {
+    _hints.removeAll(_hints.children);
+    if (state.levelIndex != 0 ||
+        state.isJumping ||
+        game.progress.state.stars.first != notPlayed) {
+      return;
+    }
+    for (final direction in Direction.values) {
+      final next = state.board.jump(direction);
+      if (next == null) continue;
+      _hints.add(HintArrow(position: _centerOf(next.cell)));
+    }
+  }
+
+  /// Leaves come up one after another, starting from the frog.
+  double _growDelay(int cell, Board board) {
+    final dx = cell % gridSize - board.x;
+    final dy = cell ~/ gridSize - board.y;
+    return 0.045 * sqrt(dx * dx + dy * dy);
   }
 
   void _showLeaves(Board board) {
     for (final MapEntry(key: cell, value: leaf) in _leaves.entries) {
-      leaf.isVisible = board.hasLeaf(cell);
+      leaf.isUp = board.hasLeaf(cell);
     }
   }
 }
@@ -168,24 +208,71 @@ class _Pond extends Component
 class _Leaf extends SpriteComponent
     with HasGameReference<ScoggerGame>, HasVisibility {
   /// The artwork is larger than [leafSize], to stay sharp on large screens.
-  _Leaf(this._cell) : super(size: leafSize.toVector2(), priority: 4);
+  _Leaf(this._cell, {required this._delay})
+    : super(size: leafSize.toVector2(), priority: 4);
+
+  static const _growSeconds = 0.3;
+  static const _sinkSeconds = 0.35;
+  static const _dipSeconds = 0.3;
 
   static final _random = Random();
   final int _cell;
+  final _flip = Vector2(
+    _random.nextBool() ? 1 : -1,
+    _random.nextBool() ? 1 : -1,
+  );
+  double _delay;
+
+  /// Whether the leaf floats, or has gone under water.
+  bool isUp = true;
+
+  /// From 0 (under water) to 1 (floating).
+  double _height = 0;
+  double _sinceDip = _dipSeconds;
+
+  /// Shrinks for a moment, under the weight of the landing frog.
+  void dip() => _sinceDip = 0;
 
   @override
   void onLoad() {
     sprite = game.sprite('leaf00${_random.nextInt(6) + 1}.png');
     anchor = Anchor.center;
-    scale = Vector2(_random.nextBool() ? 1 : -1, _random.nextBool() ? 1 : -1);
+    _pose();
   }
 
   /// Also called when the leaf is added.
   @override
   void onGameResize(Vector2 size) {
     super.onGameResize(size);
+    _pose();
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    if (_delay > 0 && isUp) {
+      _delay -= dt;
+      return;
+    }
+    final isDipping = _sinceDip < _dipSeconds;
+    if (isDipping) _sinceDip = min(_dipSeconds, _sinceDip + dt);
+    if (!isDipping && _height == (isUp ? 1 : 0)) return;
+    final change = isUp ? dt / _growSeconds : -dt / _sinkSeconds;
+    _height = (_height + change).clamp(0, 1);
+    _pose();
+  }
+
+  void _pose() {
+    isVisible = _height > 0;
+    opacity = _height;
+    final dip = 1 - 0.18 * sin(pi * _sinceDip / _dipSeconds);
+    scale =
+        _flip *
+        dip *
+        (isUp ? Curves.easeOutBack.transform(_height) : 0.7 + 0.3 * _height);
     position = (game.boardLayout.leafPosition(_cell) & leafSize).center
         .toVector2();
+    if (!isUp) position.y += 10 * (1 - _height);
   }
 }
 
@@ -198,6 +285,8 @@ class _Hud extends Component
   static final _buttonSize = Vector2(49, 49.5);
 
   late final Label _number;
+  late final SpriteButton _undo;
+  late final SpriteButton _retry;
 
   @override
   void onLoad() {
@@ -219,6 +308,18 @@ class _Hud extends Component
       size: _buttonSize.clone(),
       onPressed: game.sound.toggle,
     );
+    _undo = SpriteButton(
+      frames: game.frames('button_undo.png', 2),
+      position: Vector2(554, 5),
+      size: _buttonSize.clone(),
+      onPressed: () => bloc.add(const JumpUndone()),
+    );
+    _retry = SpriteButton(
+      frames: game.frames('button_retry.png', 2),
+      position: Vector2(732, 5),
+      size: _buttonSize.clone(),
+      onPressed: () => bloc.add(const LevelRetried()),
+    );
     void showSound(bool enabled) => audioButton.baseFrame = enabled ? 0 : 1;
 
     addAll([
@@ -228,12 +329,7 @@ class _Hud extends Component
         Anchor.topRight,
         avoidCutout: true,
         children: [
-          SpriteButton(
-            frames: game.frames('button_undo.png', 2),
-            position: Vector2(554, 5),
-            size: _buttonSize.clone(),
-            onPressed: () => bloc.add(const JumpUndone()),
-          ),
+          _undo,
           SpriteButton(
             frames: game.frames('button_pause.png', 2),
             position: Vector2(614, 5),
@@ -241,12 +337,7 @@ class _Hud extends Component
             onPressed: () => bloc.add(const GamePaused()),
           ),
           audioButton,
-          SpriteButton(
-            frames: game.frames('button_retry.png', 2),
-            position: Vector2(732, 5),
-            size: _buttonSize.clone(),
-            onPressed: () => bloc.add(const LevelRetried()),
-          ),
+          _retry,
         ],
       ),
       FlameBlocListener<SoundCubit, bool>(
@@ -261,8 +352,10 @@ class _Hud extends Component
   void onInitialState(GameState state) => onNewState(state);
 
   @override
-  void onNewState(GameState state) =>
-      _number.text = '${state.number}/$levelCount';
+  void onNewState(GameState state) {
+    _number.text = '${state.number}/$levelCount';
+    _undo.pulsing = _retry.pulsing = state.isStuck;
+  }
 }
 
 /// Panel behind the buttons. It reaches the corner of the screen, even when a
@@ -295,38 +388,28 @@ class _LevelCompleteOverlay extends Component
   _LevelCompleteOverlay(this._stars);
 
   final int _stars;
+  static final _starSize = Vector2(196 / maxStars, 63);
+
+  /// The last row of the sheet shows all three stars.
+  Sprite _starSprite(int i) =>
+      game.frames('starsbig.png', 3, columns: maxStars)[6 + i];
+
+  Vector2 _starCenter(int i) =>
+      Vector2(437.6 + _starSize.x * (i + 0.5), 60.2 + _starSize.y / 2);
 
   @override
   void onLoad() {
     final l10n = game.l10n;
     addAll([
       TapArea.fullScreen(),
-      SpriteComponent(
-        sprite: game.sprite('splash_levelcomplete.png'),
-        position: Vector2(165, 50.7),
-        size: Vector2(470, 284),
-      ),
-      SpriteComponent(
-        sprite: game.frames('starsbig.png', 3)[_stars - 1],
-        position: Vector2(437.6, 60.2),
-        size: Vector2(196, 63),
-      ),
-      Label(
-        l10n.wellDone,
-        fontSize: 58,
-        color: orangeTextColor,
-        maxWidth: 400,
-        position: Vector2(canvasWidth / 2, 130),
-        anchor: Anchor.topCenter,
-      ),
-      Label(
-        l10n.levelComplete,
-        fontSize: 34,
-        color: greenTextColor,
-        maxWidth: 400,
-        position: Vector2(canvasWidth / 2, 190),
-        anchor: Anchor.topCenter,
-      ),
+      _panel(),
+      for (var i = 0; i < _stars; i++)
+        LandingStar(
+          sprite: _starSprite(i),
+          position: _starCenter(i),
+          size: _starSize.clone(),
+          delay: 0.45 + 0.28 * i,
+        ),
       LeafButton(
         text: l10n.mainMenu,
         slot: -1,
@@ -346,6 +429,58 @@ class _LevelCompleteOverlay extends Component
         onPressed: () => game.gameBloc.add(const NextLevelStarted()),
       ),
     ]);
+  }
+
+  /// Panel that drops in from above the screen.
+  Component _panel() {
+    final distance = Vector2(0, 340 - game.visibleArea.top);
+    return PositionComponent(
+      position: -distance,
+      children: [
+        SpriteComponent(
+          sprite: game.sprite('splash_levelcomplete.png'),
+          position: Vector2(165, 50.7),
+          size: Vector2(470, 284),
+        ),
+        // Empty places, which the earned stars cover.
+        for (var i = 0; i < maxStars; i++)
+          SpriteComponent(
+            sprite: _starSprite(i),
+            position: _starCenter(i),
+            size: _starSize.clone(),
+            anchor: Anchor.center,
+            paint: Paint()
+              ..color = const Color(0x59000000)
+              ..colorFilter = const ColorFilter.mode(
+                hudTextColor,
+                BlendMode.srcIn,
+              ),
+          ),
+        Label(
+          game.l10n.wellDone,
+          fontSize: 58,
+          color: orangeTextColor,
+          maxWidth: 400,
+          position: Vector2(canvasWidth / 2, 130),
+          anchor: Anchor.topCenter,
+        ),
+        Label(
+          game.l10n.levelComplete,
+          fontSize: 34,
+          color: greenTextColor,
+          maxWidth: 400,
+          position: Vector2(canvasWidth / 2, 190),
+          anchor: Anchor.topCenter,
+        ),
+        MoveByEffect(
+          distance,
+          EffectController(
+            duration: 0.5,
+            curve: const Cubic(0.2, 1.25, 0.4, 1),
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -376,7 +511,10 @@ class _PauseOverlay extends Component with HasGameReference<ScoggerGame> {
       LeafButton(
         text: l10n.levelSelect,
         slot: 0,
-        onPressed: () => _leave(game, AppScreen.levelSelect),
+        onPressed: () {
+          game.levelSelect.showLevel(game.gameBloc.state.levelIndex);
+          _leave(game, AppScreen.levelSelect);
+        },
       ),
       LeafButton(
         text: l10n.mainMenu,

@@ -26,6 +26,9 @@ class LevelSelectCubit extends Cubit<int> {
 
   void firstPage() => emit(0);
 
+  /// Opens the page of the level at [index].
+  void showLevel(int index) => emit(index ~/ levelsPerPage);
+
   void nextPage() {
     if (state < pageCount - 1) emit(state + 1);
   }

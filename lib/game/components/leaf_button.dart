@@ -5,16 +5,16 @@ import 'package:flutter/painting.dart' show Color;
 import '../../data/audio_service.dart';
 import '../layout.dart';
 import '../scogger_game.dart';
+import 'motion.dart';
 import 'sprites.dart';
 
 /// Oval menu button. When pressed, the frog's tongue hits it.
 class LeafButton extends PositionComponent
-    with HasGameReference<ScoggerGame>, TapCallbacks {
+    with HasGameReference<ScoggerGame>, TapCallbacks, PressBounce {
   LeafButton({
     required this.text,
     required this.slot,
     required this.onPressed,
-    this.onHeld,
     this.withTongue = true,
   }) : super(
          position: Vector2(_centerX(slot) - _width / 2, 325),
@@ -30,16 +30,15 @@ class LeafButton extends PositionComponent
   final String text;
   final double slot;
   final void Function() onPressed;
-
-  /// Replaces [onPressed] when the button is held down.
-  final void Function()? onHeld;
-  bool _wasHeld = false;
-
   final bool withTongue;
 
   late final SpriteComponent _background;
   late final Label _label;
   final _pressEffects = <Component>[];
+
+  /// The middle of the oval, because the image also holds its shadow.
+  @override
+  Vector2 get bounceCenter => Vector2(_width / 2, _labelY);
 
   @override
   void onLoad() {
@@ -59,6 +58,7 @@ class LeafButton extends PositionComponent
   }
 
   void _setPressed(bool pressed) {
+    bouncePressed(pressed);
     _background.sprite = game.frames('button_option.png', 2)[pressed ? 1 : 0];
     _label.color = pressed ? const Color(0xFFFFFFFF) : buttonTextColor;
     priority = pressed ? 1 : 0;
@@ -91,23 +91,10 @@ class LeafButton extends PositionComponent
   }
 
   @override
-  void onTapDown(TapDownEvent event) {
-    _wasHeld = false;
-    _setPressed(true);
-  }
-
-  @override
-  void onLongTapDown(TapDownEvent event) {
-    final onHeld = this.onHeld;
-    if (onHeld == null) return;
-    _wasHeld = true;
-    _setPressed(false);
-    onHeld();
-  }
+  void onTapDown(TapDownEvent event) => _setPressed(true);
 
   @override
   void onTapUp(TapUpEvent event) {
-    if (_wasHeld) return;
     _setPressed(false);
     onPressed();
   }

@@ -30,6 +30,7 @@ class LevelSelectScene extends Component
   PositionComponent? _page;
   int _shownPage = 0;
   final _reset = EdgeGroup(Anchor.bottomRight, avoidCutout: true);
+  final _total = Component();
   late final Label _pageLabel;
 
   @override
@@ -73,6 +74,7 @@ class LevelSelectScene extends Component
         ],
       ),
       _reset,
+      _total,
       FlameBlocListener<ProgressCubit, Progress>(
         bloc: game.progress,
         onNewState: (_) => _show(),
@@ -124,6 +126,24 @@ class LevelSelectScene extends Component
     final tiles = _page = PositionComponent();
     _pages.add(tiles);
     final progress = game.progress.state;
+    final total = Label(
+      '${progress.totalStars}/${levelCount * maxStars}',
+      fontSize: 24,
+      color: hudTextColor,
+      position: Vector2(canvasWidth / 2 + 17, 20),
+      anchor: Anchor.center,
+    );
+    _total
+      ..removeAll(_total.children)
+      ..addAll([
+        total,
+        SpriteComponent(
+          sprite: game.frames('starsbig.png', 3, columns: 3)[6],
+          position: Vector2(total.x - total.width / 2 - 19, 18),
+          size: Vector2(35, 34),
+          anchor: Anchor.center,
+        ),
+      ]);
     _reset.removeAll(_reset.children);
     if (!progress.isEmpty) {
       _reset.add(
@@ -159,6 +179,7 @@ class LevelSelectScene extends Component
         },
       )
       ..baseFrame = unlocked ? 0 : 2
+      ..pulsing = index == progress.nextLevel
       ..addAll([
         if (unlocked)
           Label(

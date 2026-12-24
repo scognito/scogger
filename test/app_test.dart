@@ -15,6 +15,7 @@ import 'package:scogger/data/progress.dart';
 import 'package:scogger/data/progress_repository.dart';
 import 'package:scogger/game/components/frog.dart';
 import 'package:scogger/game/components/leaf_button.dart';
+import 'package:scogger/game/components/motion.dart';
 import 'package:scogger/game/components/sprites.dart';
 import 'package:scogger/game/layout.dart';
 import 'package:scogger/game/scogger_game.dart';
@@ -383,21 +384,95 @@ void main() {
     expect(tiles.first.absolutePosition.x, closeTo(122, 0.01));
   });
 
-  testWidgets('holding Credits previews the end of the game', (tester) async {
+  testWidgets('one star lands for each star earned', (tester) async {
     final robot = await Robot.launch(tester);
-    await robot.openMenu();
-    final touch = await tester.startGesture(const Offset(485, 355));
-    await robot.wait(1);
-    expect(robot.state.status, GameStatus.gameComplete);
-    expect(robot.bloc<NavigationCubit>().state, AppScreen.game);
-    await touch.up();
+    final game = robot.bloc<GameBloc>()..add(const LevelStarted(0));
+    robot.bloc<NavigationCubit>().show(AppScreen.game);
+    await robot.wait(0.2);
+    game.add(const LevelRetried()); // Costs one of the three stars.
+    await robot.wait(0.2);
+    await tester.runAsync(() => playLevel(game));
     await robot.wait(0.1);
-    expect(robot.bloc<TitleCubit>().state.dialog, TitleDialog.none);
+    robot.audio.effects.clear();
+    expect(robot.all<LandingStar>().map((s) => s.scale.x), [0, 0]);
+    await robot.wait(1.5);
+    expect(
+      robot.all<LandingStar>().map((s) => s.scale.x),
+      everyElement(closeTo(1, 0.001)),
+    );
+    expect(robot.audio.effects, [SoundEffect.jump, SoundEffect.jump]);
+  });
 
-    await robot.wait(3);
-    await robot.tap(400, 240);
-    expect(robot.bloc<NavigationCubit>().state, AppScreen.title);
-    expect(robot.bloc<ProgressCubit>().state.isEmpty, isTrue);
+  testWidgets('the screens fade, but react at once', (tester) async {
+    final robot = await Robot.launch(tester);
+    robot.bloc<NavigationCubit>().show(AppScreen.levelSelect);
+    await robot.wait(0.03);
+    expect(robot.all<ScreenFade>(), hasLength(1));
+    await robot.tap(156, 70); // Level 1
+    expect(robot.bloc<NavigationCubit>().state, AppScreen.game);
+    await robot.wait(0.5);
+    expect(robot.all<ScreenFade>(), isEmpty);
+  });
+
+  testWidgets('undo and retry pulse when the frog is stuck', (tester) async {
+    final robot = await Robot.launch(tester);
+    final game = robot.bloc<GameBloc>()..add(const LevelStarted(0));
+    robot.bloc<NavigationCubit>().show(AppScreen.game);
+    await robot.wait(0.2);
+    Iterable<SpriteButton> pulsing() =>
+        robot.all<SpriteButton>().where((b) => b.pulsing);
+
+    // Look for a wrong way, then follow it.
+    List<Direction>? wrongWay(Board board) {
+      if (board.isStuck) return [];
+      for (final direction in Direction.values) {
+        final next = board.jump(direction);
+        final rest = next == null ? null : wrongWay(next);
+        if (rest != null) return [direction, ...rest];
+      }
+      return null;
+    }
+
+    for (final direction in wrongWay(robot.state.board)!) {
+      expect(pulsing(), isEmpty);
+      game.add(JumpRequested(direction));
+      await robot.wait(1);
+    }
+    expect(pulsing(), hasLength(2));
+    await robot.tap(578, 30); // Undo
+    expect(pulsing(), isEmpty);
+  });
+
+  testWidgets('arrows show the possible jumps until level 1 is completed', (
+    tester,
+  ) async {
+    final robot = await Robot.launch(tester);
+    final game = robot.bloc<GameBloc>()..add(const LevelStarted(0));
+    robot.bloc<NavigationCubit>().show(AppScreen.game);
+    await robot.wait(0.2);
+    final jumps = Direction.values.where(
+      (d) => robot.state.board.jump(d) != null,
+    );
+    expect(robot.all<HintArrow>(), hasLength(jumps.length));
+    await tester.runAsync(() => playLevel(game));
+    await robot.wait(0.2);
+    expect(robot.all<HintArrow>(), isEmpty);
+    game.add(const LevelReplayed());
+    await robot.wait(0.2);
+    expect(robot.all<HintArrow>(), isEmpty);
+  });
+
+  testWidgets('Start opens the page of the next level', (tester) async {
+    var progress = Progress.empty();
+    for (var i = 0; i < 45; i++) {
+      progress = progress.withStars(i, 2);
+    }
+    final robot = await Robot.launch(tester, progress: progress);
+    await robot.openMenu();
+    await robot.tapSlot(-1.275);
+    expect(robot.bloc<LevelSelectCubit>().state, 2);
+    expect(robot.all<SpriteButton>().where((b) => b.pulsing), hasLength(1));
+    expect(robot.all<Label>().map((l) => l.text), contains('90/300'));
   });
 
   testWidgets('Escape goes back', (tester) async {

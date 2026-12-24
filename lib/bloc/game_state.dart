@@ -43,6 +43,10 @@ final class GameState extends Equatable {
   /// Level number shown to the player, from 1.
   int get number => levelIndex + 1;
 
+  /// Whether the only ways on are undo and retry.
+  bool get isStuck =>
+      status == GameStatus.playing && !isJumping && board.isStuck;
+
   bool get isLastLevel => number == levelCount;
 
   GameState copyWith({

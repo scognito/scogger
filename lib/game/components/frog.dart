@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flame/components.dart';
 import 'package:flame/extensions.dart';
 
@@ -18,6 +20,13 @@ class Frog extends SpriteComponent with HasGameReference<ScoggerGame> {
   static final _frameSize = Vector2(165, frogSize.height);
 
   static const _idleFrameTime = 0.5;
+  static const _squashSeconds = 0.22;
+
+  /// Where the frog would be without the height of the jump.
+  Vector2 _ground = Vector2.zero();
+  double _jumpLength = 0;
+  double _jumpHeight = 0;
+  double _sinceLanding = _squashSeconds;
 
   final void Function() onLanded;
 
@@ -39,8 +48,10 @@ class Frog extends SpriteComponent with HasGameReference<ScoggerGame> {
   void place(Board board) {
     _target = null;
     _cell = board.cell;
-    position = _centerAt(board.cell);
+    _ground = _centerAt(board.cell);
+    _sinceLanding = _squashSeconds;
     _face(board.facing);
+    _pose();
   }
 
   /// Animates a jump from [from] to [to].
@@ -50,14 +61,16 @@ class Frog extends SpriteComponent with HasGameReference<ScoggerGame> {
     _isLongJump = gap > 0;
     _speed = switch (gap) {
       0 => 660,
-      1 => 600,
-      _ => 480,
+      1 => 720,
+      _ => 780,
     };
     // The speeds suit cells of 96x55, so adapt them to keep the same duration.
     final layout = game.boardLayout;
     _speed *= to.y == from.y ? layout.columnWidth / 96 : layout.rowHeight / 55;
     _cell = to.cell;
-    _target = _centerAt(to.cell);
+    final target = _target = _centerAt(to.cell);
+    _jumpLength = target.distanceTo(_ground);
+    _jumpHeight = _isLongJump ? 34 : 20;
     _face(to.facing);
   }
 
@@ -68,8 +81,9 @@ class Frog extends SpriteComponent with HasGameReference<ScoggerGame> {
     super.onGameResize(size);
     final cell = _cell;
     if (cell == null) return;
-    position = _centerAt(cell);
-    if (_target != null) _target = position.clone();
+    _ground = _centerAt(cell);
+    if (_target != null) _target = _ground.clone();
+    _pose();
   }
 
   Vector2 _centerAt(int cell) =>
@@ -78,7 +92,6 @@ class Frog extends SpriteComponent with HasGameReference<ScoggerGame> {
   void _face(Direction facing) {
     _facing = facing;
     _idleTime = 0;
-    scale.x = facing == Direction.left ? -1 : 1;
     if (isLoaded) _updateFrame();
   }
 
@@ -88,19 +101,44 @@ class Frog extends SpriteComponent with HasGameReference<ScoggerGame> {
     final target = _target;
     if (target == null) {
       _idleTime += dt;
+      _sinceLanding += dt;
     } else {
-      final remaining = target - position;
+      final remaining = target - _ground;
       final step = _speed * dt;
       if (remaining.length <= step) {
-        position = target;
+        _ground = target;
         _target = null;
         _idleTime = 0;
+        _sinceLanding = 0;
         onLanded();
       } else {
-        position += remaining.normalized() * step;
+        _ground += remaining.normalized() * step;
       }
     }
+    _pose();
     _updateFrame();
+  }
+
+  /// Lifts and stretches the frog during a jump, and squashes it on landing.
+  void _pose() {
+    var lift = 0.0;
+    var stretch = 0.0;
+    final target = _target;
+    if (target != null && _jumpLength > 0) {
+      final progress = 1 - target.distanceTo(_ground) / _jumpLength;
+      final arc = sin(pi * progress.clamp(0, 1));
+      lift = _jumpHeight * arc;
+      stretch = 0.1 * arc;
+    } else if (_sinceLanding < _squashSeconds) {
+      stretch = -0.16 * sin(pi * _sinceLanding / _squashSeconds);
+    }
+    scale.setValues(
+      (_facing == Direction.left ? -1 : 1) * (1 - stretch * 0.7),
+      1 + stretch,
+    );
+    // Squashing keeps the feet in place.
+    final feet = min(0, stretch) * size.y / 2;
+    position.setValues(_ground.x, _ground.y - lift - feet);
   }
 
   void _updateFrame() {

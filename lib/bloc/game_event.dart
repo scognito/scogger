@@ -10,11 +10,6 @@ final class LevelStarted extends GameEvent {
   final int index;
 }
 
-/// Shows the end of the game without playing it. Only for debug builds.
-final class GameCompletePreviewed extends GameEvent {
-  const GameCompletePreviewed();
-}
-
 /// Moves on from a completed level.
 final class NextLevelStarted extends GameEvent {
   const NextLevelStarted();

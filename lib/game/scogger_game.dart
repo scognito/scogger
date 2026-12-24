@@ -10,6 +10,7 @@ import '../bloc/cubits.dart';
 import '../bloc/game_bloc.dart';
 import '../data/progress.dart';
 import '../l10n/app_localizations.dart';
+import 'components/motion.dart';
 import 'layout.dart';
 import 'scenes/game_scene.dart';
 import 'scenes/level_select_scene.dart';
@@ -156,7 +157,9 @@ class ScoggerGame extends FlameGame with HasKeyboardHandlerComponents {
 
 /// Keeps only the scene of the current screen mounted.
 class _SceneHost extends Component
-    with FlameBlocListenable<NavigationCubit, AppScreen> {
+    with
+        HasGameReference<ScoggerGame>,
+        FlameBlocListenable<NavigationCubit, AppScreen> {
   Component? _scene;
 
   @override
@@ -166,7 +169,11 @@ class _SceneHost extends Component
   void onNewState(AppScreen state) => _show(state);
 
   void _show(AppScreen screen) {
-    _scene?.removeFromParent();
+    if (_scene case final old?) {
+      removeAll(children.whereType<ScreenFade>());
+      add(ScreenFade.of(game));
+      old.removeFromParent();
+    }
     add(
       _scene = switch (screen) {
         AppScreen.title => TitleScene(),

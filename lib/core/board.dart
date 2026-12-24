@@ -31,6 +31,10 @@ class Board extends Equatable {
 
   bool get isCleared => unvisited.isEmpty;
 
+  /// Whether leaves remain, but none can be reached.
+  bool get isStuck =>
+      !isCleared && Direction.values.every((d) => jump(d) == null);
+
   bool hasLeaf(int index) => index == cell || unvisited.contains(index);
 
   /// Jumps to the nearest unvisited leaf in [direction], across any gap.
