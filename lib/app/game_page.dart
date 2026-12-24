@@ -30,6 +30,9 @@ class GamePage extends StatefulWidget {
 class _GamePageState extends State<GamePage> implements PlatformActions {
   late final AppLifecycleListener _lifecycle;
 
+  @override
+  EdgeInsets cutout = EdgeInsets.zero;
+
   NavigationCubit get _navigation => context.read();
   GameBloc get _game => context.read();
   TitleCubit get _title => context.read();
@@ -76,6 +79,7 @@ class _GamePageState extends State<GamePage> implements PlatformActions {
 
   @override
   Widget build(BuildContext context) {
+    cutout = MediaQuery.viewPaddingOf(context);
     final l10n = AppLocalizations.of(context);
     final leavesApp =
         context.watch<NavigationCubit>().state == AppScreen.title &&

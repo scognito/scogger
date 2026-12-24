@@ -19,6 +19,7 @@ class Frog extends SpriteComponent with HasGameReference<ScoggerGame> {
 
   late final List<Sprite> _frames;
   Direction _facing = Direction.right;
+  int? _cell;
   Vector2? _target;
   double _speed = 0;
   bool _isLongJump = false;
@@ -33,6 +34,7 @@ class Frog extends SpriteComponent with HasGameReference<ScoggerGame> {
   /// Puts the frog on its cell at once.
   void place(Board board) {
     _target = null;
+    _cell = board.cell;
     position = _centerAt(board.cell);
     _face(board.facing);
   }
@@ -47,12 +49,27 @@ class Frog extends SpriteComponent with HasGameReference<ScoggerGame> {
       1 => 600,
       _ => 480,
     };
+    // The speeds suit cells of 96x55, so adapt them to keep the same duration.
+    final layout = game.boardLayout;
+    _speed *= to.y == from.y ? layout.columnWidth / 96 : layout.rowHeight / 55;
+    _cell = to.cell;
     _target = _centerAt(to.cell);
     _face(to.facing);
   }
 
-  static Vector2 _centerAt(int cell) =>
-      (frogPosition(cell) & frogSize).center.toVector2();
+  /// Follows the leaves when the screen changes shape. A jump in progress ends
+  /// at once, but still lands.
+  @override
+  void onGameResize(Vector2 size) {
+    super.onGameResize(size);
+    final cell = _cell;
+    if (cell == null) return;
+    position = _centerAt(cell);
+    if (_target != null) _target = position.clone();
+  }
+
+  Vector2 _centerAt(int cell) =>
+      game.boardLayout.frogArea(cell).center.toVector2();
 
   void _face(Direction facing) {
     _facing = facing;

@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:scogger/core/board.dart';
 import 'package:scogger/core/direction.dart';
@@ -78,23 +80,79 @@ void main() {
 
   test('taps beside the frog select a direction', () {
     const cell = 3 * gridSize + 3;
-    final frog = frogPosition(cell) & frogSize;
+    final layout = BoardLayout(visibleAreaFor(const Size(1826, 818)));
+    final frog = layout.frogArea(cell);
     expect(
-      directionFromTap(frog.centerRight.translate(20, 0), cell),
+      layout.directionFromTap(frog.centerRight.translate(20, 0), cell),
       Direction.right,
     );
     expect(
-      directionFromTap(frog.centerLeft.translate(-20, 0), cell),
+      layout.directionFromTap(frog.centerLeft.translate(-20, 0), cell),
       Direction.left,
     );
     expect(
-      directionFromTap(frog.topCenter.translate(0, -20), cell),
+      layout.directionFromTap(frog.topCenter.translate(0, -20), cell),
       Direction.up,
     );
     expect(
-      directionFromTap(frog.bottomCenter.translate(0, 20), cell),
+      layout.directionFromTap(frog.bottomCenter.translate(0, 20), cell),
       Direction.down,
     );
-    expect(directionFromTap(frog.topLeft.translate(-20, -20), cell), isNull);
+    expect(
+      layout.directionFromTap(frog.topLeft.translate(-20, -20), cell),
+      isNull,
+    );
+  });
+
+  test('leaves spread over the screen and never overlap', () {
+    // The leaf images have transparent borders around these sizes.
+    const drawnLeaf = Size(87, 43);
+    for (final size in const [
+      Size(800, 480),
+      Size(1024, 768),
+      Size(1000, 910),
+      Size(1826, 818),
+      Size(1680, 720),
+    ]) {
+      final area = visibleAreaFor(size);
+      final layout = BoardLayout(area);
+      final first = layout.leafPosition(0) & leafSize;
+      final last = layout.leafPosition(gridSize * gridSize - 1) & leafSize;
+      expect(first.center.dx + last.center.dx, closeTo(canvasWidth, 0.001));
+      expect(
+        (last.center.dx - first.center.dx) / area.width,
+        closeTo(0.81, 0.001),
+      );
+      expect(layout.columnWidth, greaterThan(drawnLeaf.width));
+      expect(layout.rowHeight, greaterThan(drawnLeaf.height));
+      expect(first.top, closeTo(area.top + 76, 0.001), reason: 'below label');
+      expect(last.bottom, closeTo(area.bottom - 32, 0.001));
+    }
+  });
+
+  test('every level is centred, below the level label', () {
+    for (final size in const [
+      Size(1826, 818),
+      Size(800, 480),
+      Size(1000, 910),
+    ]) {
+      final area = visibleAreaFor(size);
+      final top = area.top + 76;
+      final bottom = area.bottom - 32;
+      for (final (index, level) in levels.indexed) {
+        final layout = BoardLayout(area, leaves: level.leaves);
+        final board = level.leaves
+            .map((cell) => layout.leafPosition(cell) & leafSize)
+            .reduce((a, b) => a.expandToInclude(b));
+        final reason = 'level ${index + 1}';
+        expect(board.center.dx, closeTo(area.center.dx, 0.01), reason: reason);
+        expect(
+          board.center.dy,
+          closeTo((top + bottom) / 2, 0.01),
+          reason: reason,
+        );
+        expect(board.top, greaterThan(top - 0.01), reason: reason);
+      }
+    }
   });
 }

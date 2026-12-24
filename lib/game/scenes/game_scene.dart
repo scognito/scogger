@@ -1,6 +1,8 @@
 import 'dart:math';
+import 'dart:ui';
 
 import 'package:flame/components.dart';
+import 'package:flame/events.dart';
 import 'package:flame/extensions.dart';
 import 'package:flame_bloc/flame_bloc.dart';
 
@@ -11,6 +13,7 @@ import '../../core/rules.dart';
 import '../components/frog.dart';
 import '../components/leaf_button.dart';
 import '../components/pond.dart';
+import '../components/screen_edges.dart';
 import '../components/sprites.dart';
 import '../layout.dart';
 import '../scogger_game.dart';
@@ -66,7 +69,7 @@ class _Pond extends Component
   @override
   void onLoad() {
     addAll([
-      SpriteComponent(sprite: game.sprite('bg_water.png')),
+      Backdrop('bg_water.png'),
       TapArea.fullScreen(onTap: _onTap),
       for (var i = 0; i < 8; i++) DriftingLeaf(priority: 2),
       _frog = Frog(
@@ -74,23 +77,28 @@ class _Pond extends Component
         priority: 6,
       ),
       for (var i = 0; i < 4; i++) Fly(toRight: i.isEven, priority: 8),
-      for (final (file, x, y) in const [
-        ('overlay002.png', -10.0, 380.0),
-        ('overlay003.png', 616.0, 380.0),
-        ('overlay001.png', -10.0, 92.0),
-        ('overlay004.png', 735.0, 189.0),
+      for (final (file, x, y, edge) in const [
+        ('overlay002.png', -10.0, 380.0, Anchor.bottomLeft),
+        ('overlay003.png', 616.0, 380.0, Anchor.bottomRight),
+        ('overlay001.png', -10.0, 92.0, Anchor.centerLeft),
+        ('overlay004.png', 735.0, 189.0, Anchor.centerRight),
       ])
-        SpriteComponent(
-          sprite: game.sprite(file),
-          position: Vector2(x, y),
+        EdgeGroup(
+          edge,
           priority: 10,
+          children: [
+            SpriteComponent(sprite: game.sprite(file), position: Vector2(x, y)),
+          ],
         ),
       LightRays(priority: 11),
     ]);
   }
 
   void _onTap(Offset position) {
-    final direction = directionFromTap(position, bloc.state.board.cell);
+    final direction = game.boardLayout.directionFromTap(
+      position,
+      bloc.state.board.cell,
+    );
     if (direction != null) bloc.add(JumpRequested(direction));
   }
 
@@ -151,8 +159,15 @@ class _Leaf extends SpriteComponent
   void onLoad() {
     sprite = game.sprite('leaf00${_random.nextInt(6) + 1}.png');
     anchor = Anchor.center;
-    position = leafPosition(_cell).toVector2() + size / 2;
     scale = Vector2(_random.nextBool() ? 1 : -1, _random.nextBool() ? 1 : -1);
+  }
+
+  /// Also called when the leaf is added.
+  @override
+  void onGameResize(Vector2 size) {
+    super.onGameResize(size);
+    position = (game.boardLayout.leafPosition(_cell) & leafSize).center
+        .toVector2();
   }
 }
 
@@ -186,29 +201,29 @@ class _Hud extends Component
     void showSound(bool enabled) => audioButton.baseFrame = enabled ? 0 : 1;
 
     addAll([
-      word,
-      _number,
-      SpriteComponent(
-        sprite: game.sprite('button_container.png'),
-        position: Vector2(canvasWidth - 273, 0),
-      ),
-      // Taps between the buttons must not move the frog.
-      TapArea(position: Vector2(canvasWidth - 273, 0), size: Vector2(273, 74)),
-      SpriteButton(
-        frames: game.frames('button_undo.png', 2),
-        position: Vector2(554, 5),
-        onPressed: () => bloc.add(const JumpUndone()),
-      ),
-      SpriteButton(
-        frames: game.frames('button_pause.png', 2),
-        position: Vector2(614, 5),
-        onPressed: () => bloc.add(const GamePaused()),
-      ),
-      audioButton,
-      SpriteButton(
-        frames: game.frames('button_retry.png', 2),
-        position: Vector2(732, 5),
-        onPressed: () => bloc.add(const LevelRetried()),
+      EdgeGroup(Anchor.topLeft, avoidCutout: true, children: [word, _number]),
+      _ButtonBar(),
+      EdgeGroup(
+        Anchor.topRight,
+        avoidCutout: true,
+        children: [
+          SpriteButton(
+            frames: game.frames('button_undo.png', 2),
+            position: Vector2(554, 5),
+            onPressed: () => bloc.add(const JumpUndone()),
+          ),
+          SpriteButton(
+            frames: game.frames('button_pause.png', 2),
+            position: Vector2(614, 5),
+            onPressed: () => bloc.add(const GamePaused()),
+          ),
+          audioButton,
+          SpriteButton(
+            frames: game.frames('button_retry.png', 2),
+            position: Vector2(732, 5),
+            onPressed: () => bloc.add(const LevelRetried()),
+          ),
+        ],
       ),
       FlameBlocListener<SoundCubit, bool>(
         bloc: game.sound,
@@ -224,6 +239,31 @@ class _Hud extends Component
   @override
   void onNewState(GameState state) =>
       _number.text = '${state.number}/${state.total}';
+}
+
+/// Panel behind the buttons. It reaches the corner of the screen, even when a
+/// camera cutout pushes the buttons inwards.
+class _ButtonBar extends SpriteComponent
+    with HasGameReference<ScoggerGame>, TapCallbacks {
+  static const _width = 273.0;
+
+  @override
+  void onLoad() => sprite = game.sprite('button_container.png');
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    final left = game.safeArea.right - _width;
+    position.setValues(left, game.visibleArea.top);
+    size.setValues(
+      game.visibleArea.right - left,
+      74 + game.safeArea.top - game.visibleArea.top,
+    );
+  }
+
+  /// Taps between the buttons must not move the frog.
+  @override
+  void onTapDown(TapDownEvent event) {}
 }
 
 class _LevelCompleteOverlay extends Component
@@ -294,7 +334,7 @@ class _PauseOverlay extends Component with HasGameReference<ScoggerGame> {
     final hasLevelSelect = _mode == GameMode.hundred;
     addAll([
       TapArea.fullScreen(),
-      SpriteComponent(sprite: game.sprite('bg_pausescreen.png')),
+      Backdrop('bg_pausescreen.png'),
       Label(
         l10n.pause,
         fontSize: 90,
@@ -330,7 +370,9 @@ class _GameCompleteOverlay extends Component
   @override
   void onLoad() {
     addAll([
-      SpriteComponent(sprite: game.sprite('bg_gamecomplete.png')),
+      Backdrop('bg_titlescreen.jpg'),
+      _FadedPicture('bg_gamecomplete.png'),
+      ...edgeGrass(game),
       Label(
         game.l10n.congratulations,
         fontSize: 34,
@@ -351,6 +393,45 @@ class _GameCompleteOverlay extends Component
     super.update(dt);
     _untilTap -= dt;
   }
+}
+
+/// Canvas-sized picture that fades out where the screen continues beyond it.
+class _FadedPicture extends SpriteComponent with HasGameReference<ScoggerGame> {
+  _FadedPicture(this._file);
+
+  static const _fade = 60.0;
+  final String _file;
+
+  @override
+  void onLoad() => sprite = game.sprite(_file);
+
+  @override
+  void render(Canvas canvas) {
+    final area = game.visibleArea;
+    canvas.saveLayer(size.toRect(), Paint());
+    super.render(canvas);
+    if (area.left < 0) _mask(canvas, Offset(size.x, 0), _fade / size.x);
+    if (area.top < 0) _mask(canvas, Offset(0, size.y), _fade / size.y);
+    canvas.restore();
+  }
+
+  /// Makes both ends transparent along [axis].
+  void _mask(Canvas canvas, Offset axis, double fade) => canvas.drawRect(
+    size.toRect(),
+    Paint()
+      ..blendMode = BlendMode.dstIn
+      ..shader = Gradient.linear(
+        Offset.zero,
+        axis,
+        const [
+          Color(0x00000000),
+          Color(0xFF000000),
+          Color(0xFF000000),
+          Color(0x00000000),
+        ],
+        [0, fade, 1 - fade, 1],
+      ),
+  );
 }
 
 void _leave(ScoggerGame game, AppScreen screen) {

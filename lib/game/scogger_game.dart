@@ -1,8 +1,8 @@
-import 'dart:ui';
-
 import 'package:flame/components.dart';
+import 'package:flame/extensions.dart';
 import 'package:flame/game.dart';
 import 'package:flame_bloc/flame_bloc.dart';
+import 'package:flutter/painting.dart' show EdgeInsets;
 
 import '../bloc/cubits.dart';
 import '../bloc/game_bloc.dart';
@@ -20,6 +20,9 @@ abstract interface class PlatformActions {
   void maybeAskForRating();
   void share();
   void openUrl(String url);
+
+  /// Space taken by the camera cutout, in screen pixels.
+  EdgeInsets get cutout;
 }
 
 /// Draws the current screen. All state lives in the blocs, so this object can
@@ -34,17 +37,12 @@ class ScoggerGame extends FlameGame {
     required this.title,
     required this.levelSelect,
     required this.sound,
-  }) : super(
-         camera: CameraComponent.withFixedResolution(
-           width: canvasWidth,
-           height: canvasHeight,
-         ),
-       );
+  });
 
   static const _images = [
     'bg_gamecomplete.png',
     'bg_pausescreen.png',
-    'bg_titlescreen.png',
+    'bg_titlescreen.jpg',
     'bg_water.png',
     'bgleaf001.png',
     'bgleaf002.png',
@@ -84,6 +82,10 @@ class ScoggerGame extends FlameGame {
     'splash_message.png',
     'stars.png',
     'starsbig.png',
+    'title_leaf.png',
+    'title_leaf_bottom.png',
+    'title_logo.png',
+    'title_shadow.png',
     'tongue.png',
   ];
 
@@ -96,12 +98,27 @@ class ScoggerGame extends FlameGame {
   final LevelSelectCubit levelSelect;
   final SoundCubit sound;
 
+  /// Part of the world on screen. It always contains the 800x480 canvas.
+  Rect get visibleArea => visibleAreaFor(canvasSize.toSize());
+
+  /// Positions for the current level.
+  BoardLayout get boardLayout =>
+      BoardLayout(visibleArea, leaves: gameBloc.state.level.leaves);
+
+  /// The [visibleArea] without the camera cutout.
+  Rect get safeArea {
+    final cutout = actions.cutout / zoomFor(canvasSize.toSize());
+    return cutout.deflateRect(visibleArea);
+  }
+
   @override
   Color backgroundColor() => waterColor;
 
   @override
   Future<void> onLoad() async {
-    camera.viewfinder.anchor = Anchor.topLeft;
+    camera.viewfinder
+      ..visibleGameSize = Vector2(canvasWidth, canvasHeight)
+      ..position = Vector2(canvasWidth / 2, canvasHeight / 2);
     await images.loadAll(_images);
     await world.add(
       FlameMultiBlocProvider(

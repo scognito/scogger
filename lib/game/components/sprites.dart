@@ -5,8 +5,6 @@ import 'package:flame/events.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/painting.dart' show TextStyle;
 
-import '../layout.dart';
-
 /// Sprite with smooth scaling, because screens are larger than the artwork.
 class _SmoothSprite extends Sprite {
   _SmoothSprite(super.image, {super.srcPosition, super.srcSize});
@@ -134,13 +132,18 @@ class SpriteButton extends SpriteComponent with TapCallbacks {
 
 /// Invisible area that reacts to taps, or just stops them.
 class TapArea extends PositionComponent with TapCallbacks {
-  TapArea({this.onTap, super.position, super.size, super.priority});
+  TapArea({this.onTap, super.position, super.size, super.priority})
+    : _isFullScreen = false;
 
-  /// An area covering the whole canvas.
-  TapArea.fullScreen({this.onTap, super.priority})
-    : super(size: Vector2(canvasWidth, canvasHeight));
+  /// An area covering the whole screen, whatever its shape.
+  TapArea.fullScreen({this.onTap, super.priority}) : _isFullScreen = true;
 
+  final bool _isFullScreen;
   final void Function(Offset position)? onTap;
+
+  @override
+  bool containsLocalPoint(Vector2 point) =>
+      _isFullScreen || super.containsLocalPoint(point);
 
   @override
   void onTapDown(TapDownEvent event) =>

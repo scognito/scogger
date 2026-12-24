@@ -100,7 +100,7 @@ class Robot {
   }
 
   Future<void> jump(Direction direction) async {
-    final frog = frogPosition(state.board.cell) & frogSize;
+    final frog = game.boardLayout.frogArea(state.board.cell);
     final target = switch (direction) {
       Direction.right => frog.centerRight.translate(10, 10),
       Direction.left => frog.centerLeft.translate(-10, 10),
@@ -152,6 +152,63 @@ void main() {
     expect(robot.bloc<TitleCubit>().state.dialog, TitleDialog.credits);
     await robot.back();
     expect(robot.bloc<TitleCubit>().state.dialog, TitleDialog.none);
+  });
+
+  for (final (name, size) in const [
+    ('5:3 phone', Size(800, 480)),
+    ('20:9 phone', Size(1826, 818)),
+    ('21:9 phone', Size(1680, 720)),
+    ('4:3 tablet', Size(1024, 768)),
+    ('foldable', Size(1000, 910)),
+    ('split screen', Size(600, 900)),
+  ]) {
+    testWidgets('fills the screen of a $name', (tester) async {
+      tester.view.viewPadding = const FakeViewPadding(left: 40, right: 40);
+      final robot = await Robot.launch(tester, size: size);
+      final game = robot.game;
+      final area = game.visibleArea;
+      expect(area.size.aspectRatio, closeTo(size.aspectRatio, 0.001));
+      expect(area.width, greaterThanOrEqualTo(canvasWidth - 0.001));
+      expect(area.height, greaterThanOrEqualTo(canvasHeight - 0.001));
+      final camera = game.camera.visibleWorldRect;
+      expect(camera.left, closeTo(area.left, 0.01));
+      expect(camera.bottom, closeTo(area.bottom, 0.01));
+
+      robot.bloc<GameBloc>().add(const HundredLevelStarted(0));
+      robot.bloc<NavigationCubit>().show(AppScreen.game);
+      await robot.wait(0.2);
+      // The buttons follow the corner of the screen, clear of the cutout.
+      final safe = game.safeArea;
+      expect(safe.right, lessThan(area.right));
+      await robot.tap(safe.right - 162, safe.top + 30);
+      expect(robot.state.status, GameStatus.paused);
+      await robot.tapSlot(-1);
+      expect(robot.state.status, GameStatus.playing);
+      // The board still answers taps where the leaves are drawn.
+      final direction = solve(robot.state.level)!.first;
+      final before = robot.state.board;
+      await robot.jump(direction);
+      expect(robot.state.board, before.jump(direction));
+    });
+  }
+
+  testWidgets('a jump still lands when the screen changes shape', (
+    tester,
+  ) async {
+    final robot = await Robot.launch(tester);
+    robot.bloc<GameBloc>().add(const HundredLevelStarted(0));
+    robot.bloc<NavigationCubit>().show(AppScreen.game);
+    await robot.wait(0.2);
+    final direction = solve(robot.state.level)!.first;
+    robot.bloc<GameBloc>().add(JumpRequested(direction));
+    await robot.wait(0.05);
+    expect(robot.state.isJumping, isTrue);
+    tester.view.physicalSize = const Size(1826, 818);
+    await robot.wait(0.1);
+    expect(robot.state.isJumping, isFalse);
+    final frog = robot.all<Frog>().single;
+    final area = robot.game.boardLayout.frogArea(robot.state.board.cell);
+    expect(frog.position.x, closeTo(area.center.dx, 0.01));
   });
 
   testWidgets('pause works again after resuming, with music (defect 5)', (

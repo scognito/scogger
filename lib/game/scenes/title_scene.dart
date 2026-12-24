@@ -9,6 +9,7 @@ import '../../bloc/game_bloc.dart';
 import '../../data/audio_service.dart';
 import '../../data/progress.dart';
 import '../components/leaf_button.dart';
+import '../components/screen_edges.dart';
 import '../components/sprites.dart';
 import '../layout.dart';
 import '../scogger_game.dart';
@@ -24,60 +25,76 @@ class TitleScene extends Component
         FlameBlocListenable<TitleCubit, TitleState> {
   final _menu = Component(priority: 12);
   final _dialog = Component(priority: 20);
-  SpriteButton? _eraseButton;
+  Component? _eraseButton;
 
   @override
   void onLoad() {
-    final grassLeft = game.sprite('overlay_l.png');
-    final grassRight = game.sprite('overlay_r.png');
     addAll([
-      SpriteComponent(sprite: game.sprite('bg_titlescreen.png')),
+      Backdrop('bg_titlescreen.jpg'),
+      _art('title_leaf.png', 163.75, 330.6),
+      EdgeGroup(
+        Anchor.bottomCenter,
+        children: [
+          _art('title_shadow.png', -60, 400),
+          _art('title_leaf_bottom.png', 134.4, 430),
+          _art('title_leaf_bottom.png', 641.9, 430),
+        ],
+      ),
+      _art('title_logo.png', 0, 113.75),
       _menu,
       _dialog,
-      SpriteComponent(
-        sprite: grassLeft,
-        position: Vector2(0, canvasHeight - grassLeft.srcSize.y),
-        priority: 13,
-      ),
-      SpriteComponent(
-        sprite: grassRight,
-        position: Vector2(
-          canvasWidth - grassRight.srcSize.x,
-          canvasHeight - grassRight.srcSize.y,
-        ),
-        priority: 13,
-      ),
-      SpriteButton(
-        frames: [game.sprite('share_fb.png')],
-        position: Vector2(15, 15),
+      ...edgeGrass(game, priority: 13),
+      EdgeGroup(
+        Anchor.topLeft,
+        avoidCutout: true,
         priority: 14,
-        onPressed: () => game.actions.openUrl(_facebookUrl),
+        children: [
+          SpriteButton(
+            frames: [game.sprite('share_fb.png')],
+            position: Vector2(15, 15),
+            onPressed: () => game.actions.openUrl(_facebookUrl),
+          ),
+          SpriteButton(
+            frames: [game.sprite('share_twitter.png')],
+            position: Vector2(75, 15),
+            onPressed: () => game.actions.openUrl(_twitterUrl),
+          ),
+        ],
       ),
-      SpriteButton(
-        frames: [game.sprite('share_twitter.png')],
-        position: Vector2(75, 15),
+      EdgeGroup(
+        Anchor.topRight,
+        avoidCutout: true,
         priority: 14,
-        onPressed: () => game.actions.openUrl(_twitterUrl),
-      ),
-      SpriteButton(
-        frames: [game.sprite('share_friends.png')],
-        position: Vector2(canvasWidth - 63, 15),
-        priority: 14,
-        onPressed: game.actions.share,
-      ),
-      Label(
-        game.l10n.share,
-        fontSize: 19,
-        color: _black,
-        position: Vector2(canvasWidth - 75, 39),
-        anchor: Anchor.centerRight,
-        priority: 14,
+        children: [
+          SpriteButton(
+            frames: [game.sprite('share_friends.png')],
+            position: Vector2(canvasWidth - 63, 15),
+            onPressed: game.actions.share,
+          ),
+          Label(
+            game.l10n.share,
+            fontSize: 19,
+            color: _black,
+            position: Vector2(canvasWidth - 75, 39),
+            anchor: Anchor.centerRight,
+          ),
+        ],
       ),
       FlameBlocListener<ProgressCubit, Progress>(
         bloc: game.progress,
         onNewState: (_) => _updateEraseButton(),
       ),
     ]);
+  }
+
+  /// Title artwork, drawn at 1.6 times the size of the canvas.
+  SpriteComponent _art(String file, double x, double y) {
+    final sprite = game.sprite(file);
+    return SpriteComponent(
+      sprite: sprite,
+      position: Vector2(x, y),
+      size: sprite.srcSize / 1.6,
+    );
   }
 
   @override
@@ -107,11 +124,17 @@ class TitleScene extends Component
         bloc.state.menu == TitleMenu.modes && !game.progress.state.isEmpty;
     if (visible && _eraseButton == null) {
       add(
-        _eraseButton = SpriteButton(
-          frames: [game.sprite('button_poison.png')],
-          position: Vector2((canvasWidth - 60) / 2, 12),
+        _eraseButton = EdgeGroup(
+          Anchor.topCenter,
+          avoidCutout: true,
           priority: 14,
-          onPressed: game.actions.confirmErase,
+          children: [
+            SpriteButton(
+              frames: [game.sprite('button_poison.png')],
+              position: Vector2((canvasWidth - 60) / 2, 12),
+              onPressed: game.actions.confirmErase,
+            ),
+          ],
         ),
       );
     } else if (!visible) {
@@ -257,7 +280,7 @@ class _TitleFrog extends SpriteComponent
       return;
     }
     y -= _jumpSpeed * dt;
-    if (y + height <= 0) {
+    if (y + height <= game.visibleArea.top) {
       removeFromParent();
       onGone();
     }

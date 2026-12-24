@@ -6,6 +6,7 @@ import '../../bloc/cubits.dart';
 import '../../bloc/game_bloc.dart';
 import '../../core/rules.dart';
 import '../../data/progress.dart';
+import '../components/screen_edges.dart';
 import '../components/sprites.dart';
 import '../layout.dart';
 import '../scogger_game.dart';
@@ -24,7 +25,7 @@ class LevelSelectScene extends Component
   void onLoad() {
     const arrowY = (canvasHeight - 68) / 2;
     addAll([
-      SpriteComponent(sprite: game.sprite('bg_water.png')),
+      Backdrop('bg_water.png'),
       SpriteButton(
         frames: game.frames('button_arrow_left.png', 2),
         position: Vector2(20, arrowY),

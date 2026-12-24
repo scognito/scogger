@@ -23,9 +23,12 @@ class DriftingLeaf extends SpriteComponent with HasGameReference<ScoggerGame> {
   }
 
   void _reset({required bool fromTop}) {
+    final area = game.visibleArea;
     position = Vector2(
-      _between(-width * 2, canvasWidth - width),
-      fromTop ? -height : _between(-height, canvasHeight - height * 2),
+      _between(area.left - width * 2, area.right - width),
+      fromTop
+          ? area.top - height
+          : _between(area.top - height, area.bottom - height * 2),
     );
     final speed = _between(60, 150);
     _velocity.setValues(speed * _between(-0.7, 0.7), speed);
@@ -35,7 +38,8 @@ class DriftingLeaf extends SpriteComponent with HasGameReference<ScoggerGame> {
   void update(double dt) {
     super.update(dt);
     position += _velocity * dt;
-    if (y >= canvasHeight || x >= canvasWidth) _reset(fromTop: true);
+    final area = game.visibleArea;
+    if (y >= area.bottom || x >= area.right) _reset(fromTop: true);
   }
 }
 
@@ -63,10 +67,14 @@ class Fly extends SpriteAnimationComponent with HasGameReference<ScoggerGame> {
   void _prepare() {
     _wait = _between(2, 15);
     _speed = _between(240, 360);
-    _centerY = _between(76, canvasHeight - 20);
+    final area = game.visibleArea;
+    _centerY = _between(area.top + 76, area.bottom - 20);
     _amplitude = _between(0, 60);
     scale.x = _toRight ? 1 : -1;
-    position = Vector2(_toRight ? -width : canvasWidth + width, _centerY);
+    position = Vector2(
+      _toRight ? area.left - width : area.right + width,
+      _centerY,
+    );
   }
 
   @override
@@ -79,7 +87,8 @@ class Fly extends SpriteAnimationComponent with HasGameReference<ScoggerGame> {
     _angle += dt * 240 * degrees2Radians;
     x += (_toRight ? _speed : -_speed) * dt;
     y = _centerY - _amplitude * cos(_angle);
-    if (_toRight ? x > canvasWidth + width : x < -width) {
+    final area = game.visibleArea;
+    if (_toRight ? x > area.right + width : x < area.left - width) {
       _toRight = !_toRight;
       _prepare();
     }
@@ -99,6 +108,11 @@ class LightRays extends SpriteComponent with HasGameReference<ScoggerGame> {
   void update(double dt) {
     super.update(dt);
     _angle += dt * 60 * degrees2Radians;
-    position = Vector2(30 * sin(_angle), -10 + 10 * sin(_angle));
+    final area = game.visibleArea;
+    scale.setAll(max(area.width / canvasWidth, area.height / canvasHeight));
+    position.setValues(
+      area.left + 30 * sin(_angle),
+      area.top - 10 + 10 * sin(_angle),
+    );
   }
 }
