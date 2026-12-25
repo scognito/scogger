@@ -217,30 +217,6 @@ abstract class AppLocalizations {
   /// **'Make all the leaves disappear by jumping on them. You can jump forwards, left or right, but not backwards or diagonally.\n\nComplete a level without undo to earn 3 stars. Up to 3 undos give 2 stars, and more give 1. You can retry as often as you like: the undos then start again from zero.'**
   String get instructions;
 
-  /// No description provided for @rateTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Rate the game!'**
-  String get rateTitle;
-
-  /// No description provided for @rateText.
-  ///
-  /// In en, this message translates to:
-  /// **'If you like this game, please rate it!'**
-  String get rateText;
-
-  /// No description provided for @neverShowAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'Never show again'**
-  String get neverShowAgain;
-
-  /// No description provided for @later.
-  ///
-  /// In en, this message translates to:
-  /// **'Later'**
-  String get later;
-
   /// No description provided for @levelSelect.
   ///
   /// In en, this message translates to:
@@ -259,11 +235,17 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get retry;
 
-  /// No description provided for @yes.
+  /// No description provided for @missingStars.
   ///
   /// In en, this message translates to:
-  /// **'Yes'**
-  String get yes;
+  /// **'Can you collect them all?'**
+  String get missingStars;
+
+  /// No description provided for @allStars.
+  ///
+  /// In en, this message translates to:
+  /// **'You collected every star!'**
+  String get allStars;
 }
 
 class _AppLocalizationsDelegate

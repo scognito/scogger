@@ -69,18 +69,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Fai sparire tutte le foglie saltandoci sopra. Puoi saltare in avanti, a sinistra o a destra, ma non indietro o in diagonale.\n\nCompleta un livello senza annullare salti per ottenere 3 stelle. Fino a 3 salti annullati valgono 2 stelle, di più solo 1. Riprovare è gratis e azzera il conteggio.';
 
   @override
-  String get rateTitle => 'Vota il gioco!';
-
-  @override
-  String get rateText => 'Se ti piace questo gioco, per favore votalo!';
-
-  @override
-  String get neverShowAgain => 'Non mostrare più';
-
-  @override
-  String get later => 'Più tardi';
-
-  @override
   String get levelSelect => 'Scegli livello';
 
   @override
@@ -90,5 +78,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get retry => 'Riprova';
 
   @override
-  String get yes => 'Sì';
+  String get missingStars => 'Riesci a ottenerle tutte?';
+
+  @override
+  String get allStars => 'Hai ottenuto tutte le stelle!';
 }

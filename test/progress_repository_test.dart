@@ -17,7 +17,7 @@ void main() {
       legacy: {'keyLevel100s': legacyList(stars), 'voted': 1},
     );
     expect(repository.progress.stars, stars);
-    expect(repository.ratingDismissed, isTrue);
+    expect(repository.ratingAsked, isTrue);
 
     await repository.save(Progress.empty());
     final again = await ProgressRepository.load(

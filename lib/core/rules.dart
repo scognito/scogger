@@ -14,3 +14,7 @@ int rate({required int undos}) => switch (undos) {
   <= 3 => 2,
   _ => 1,
 };
+
+/// Whether the player knows the game well enough, and has just done well.
+bool isRatingMoment({required int stars, required int completedLevels}) =>
+    stars == maxStars && completedLevels >= 10;

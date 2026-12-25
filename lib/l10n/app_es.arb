@@ -19,12 +19,9 @@
   "eraseTitle": "¿Reiniciar todo el progreso?",
   "eraseText": "Se borrarán todas tus estrellas y volverás a empezar desde el nivel 1. Esta acción no se puede deshacer.",
   "instructions": "Haz desaparecer todas las hojas saltando sobre ellas. Puedes saltar hacia delante, a la izquierda o a la derecha, pero no hacia atrás ni en diagonal.\n\nCompleta un nivel sin deshacer saltos para ganar 3 estrellas. Deshacer hasta 3 veces da 2 estrellas; más veces, solo 1. Reintentar es gratis y pone la cuenta a cero.",
-  "rateTitle": "¡Valora el juego!",
-  "rateText": "Si te gusta este juego, ¡valóralo, por favor!",
-  "neverShowAgain": "No volver a mostrar",
-  "later": "Más tarde",
   "levelSelect": "Elegir nivel",
   "next": "Siguiente",
   "retry": "Reintentar",
-  "yes": "Sí"
+  "missingStars": "¿Puedes conseguirlas todas?",
+  "allStars": "¡Tienes todas las estrellas!"
 }

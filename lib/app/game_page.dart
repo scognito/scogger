@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:flame/game.dart';
 import 'package:flutter/foundation.dart';
@@ -10,17 +9,11 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../bloc/cubits.dart';
 import '../bloc/game_bloc.dart';
-import '../data/progress_repository.dart';
 import '../game/layout.dart';
 import '../game/scogger_game.dart';
 import '../l10n/app_localizations.dart';
 import 'edge_swipe.dart';
 import 'game_dialog.dart';
-
-// TODO: replace the zeros with the App Store ID.
-const _appStoreUrl = 'https://apps.apple.com/app/id0000000000';
-const _playStoreUrl =
-    'https://play.google.com/store/apps/details?id=it.scognito.scogger';
 
 /// Hosts the Flame game and handles Back, the app lifecycle and dialogs.
 class GamePage extends StatefulWidget {
@@ -124,10 +117,8 @@ class _GamePageState extends State<GamePage> implements PlatformActions {
     );
   }
 
-  bool get _isIos => defaultTargetPlatform == TargetPlatform.iOS;
-
   @override
-  bool get canExit => !kIsWeb && !_isIos;
+  bool get canExit => !kIsWeb && defaultTargetPlatform != TargetPlatform.iOS;
 
   @override
   void exitApp() => unawaited(SystemNavigator.pop());
@@ -159,30 +150,6 @@ class _GamePageState extends State<GamePage> implements PlatformActions {
           onChosen: () {
             unawaited(progress.erase());
             levelSelect.firstPage();
-          },
-        ),
-      ],
-    );
-  }
-
-  @override
-  void maybeAskForRating() {
-    final repository = context.read<ProgressRepository>();
-    if (repository.ratingDismissed || Random().nextInt(4) != 0) return;
-    final l10n = AppLocalizations.of(context);
-    void dismiss() => unawaited(repository.dismissRating());
-    _showDialog(
-      title: l10n.rateTitle,
-      text: l10n.rateText,
-      choices: [
-        (text: l10n.neverShowAgain, isSuggested: false, onChosen: dismiss),
-        (text: l10n.later, isSuggested: false, onChosen: null),
-        (
-          text: l10n.yes,
-          isSuggested: true,
-          onChosen: () {
-            dismiss();
-            openUrl(_isIos ? _appStoreUrl : _playStoreUrl);
           },
         ),
       ],

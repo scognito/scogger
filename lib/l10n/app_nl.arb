@@ -19,12 +19,9 @@
   "eraseTitle": "Alle voortgang wissen?",
   "eraseText": "Al je sterren worden gewist en je begint opnieuw bij level 1. Dit kan niet ongedaan worden gemaakt.",
   "instructions": "Laat alle bladeren verdwijnen door erop te springen. Je kunt vooruit, naar links of naar rechts springen, maar niet achteruit of schuin.\n\nVoltooi een level zonder terugdraaien voor 3 sterren. Tot 3 keer terugdraaien geeft 2 sterren, vaker geeft er 1. Opnieuw beginnen is gratis en telt weer vanaf nul.",
-  "rateTitle": "Beoordeel het spel!",
-  "rateText": "Vind je dit spel leuk? Geef dan een beoordeling!",
-  "neverShowAgain": "Niet meer tonen",
-  "later": "Later",
   "levelSelect": "Levelkeuze",
   "next": "Volgende",
   "retry": "Opnieuw",
-  "yes": "Ja"
+  "missingStars": "Kun je ze allemaal verzamelen?",
+  "allStars": "Je hebt alle sterren!"
 }

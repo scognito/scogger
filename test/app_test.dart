@@ -11,6 +11,7 @@ import 'package:scogger/bloc/cubits.dart';
 import 'package:scogger/bloc/game_bloc.dart';
 import 'package:scogger/core/board.dart';
 import 'package:scogger/core/direction.dart';
+import 'package:scogger/core/rules.dart';
 import 'package:scogger/data/audio_service.dart';
 import 'package:scogger/data/progress.dart';
 import 'package:scogger/data/progress_repository.dart';
@@ -25,10 +26,11 @@ import 'helpers.dart';
 
 /// Drives the whole app by tapping on it.
 class Robot {
-  Robot(this.tester, this.audio);
+  Robot(this.tester, this.audio, this.review);
 
   final WidgetTester tester;
   final FakeAudio audio;
+  final FakeReview review;
 
   static Future<Robot> launch(
     WidgetTester tester, {
@@ -42,12 +44,14 @@ class Robot {
     final audio = FakeAudio();
     late ProgressRepository repository;
     await tester.runAsync(() async {
-      // An imported vote avoids the random rating prompt.
-      repository = await loadRepository(legacy: {'voted': 1});
+      repository = await loadRepository();
       if (progress != null) await repository.save(progress);
     });
-    await tester.pumpWidget(ScoggerApp(repository: repository, audio: audio));
-    final robot = Robot(tester, audio);
+    final review = FakeReview();
+    await tester.pumpWidget(
+      ScoggerApp(repository: repository, audio: audio, review: review),
+    );
+    final robot = Robot(tester, audio, review);
     // Images are decoded outside of the fake clock.
     for (var i = 0; i < 100 && !robot.game.isLoaded; i++) {
       await tester.runAsync(
@@ -499,6 +503,68 @@ void main() {
     for (var i = 1; i < airborne.length; i++) {
       expect(airborne[i - 1] - airborne[i], closeTo(1600 * 0.016, 1));
     }
+  });
+
+  testWidgets('asks once for a rating, after a perfect level', (tester) async {
+    var progress = Progress.empty();
+    for (var i = 0; i < 8; i++) {
+      progress = progress.withStars(i, 3);
+    }
+    final robot = await Robot.launch(tester, progress: progress);
+    final game = robot.bloc<GameBloc>();
+    robot.bloc<NavigationCubit>().show(AppScreen.game);
+    Future<int> requestsAfter(int level, {bool undo = false}) async {
+      game.add(LevelStarted(level));
+      await robot.wait(0.1);
+      if (undo) {
+        game
+          ..add(JumpRequested(solve(robot.state.level)!.first))
+          ..add(const JumpUndone());
+        await robot.wait(0.1);
+      }
+      await tester.runAsync(() => playLevel(game));
+      await robot.wait(2.2);
+      return robot.review.requests;
+    }
+
+    expect(await requestsAfter(8), 0, reason: 'only 9 levels completed');
+    expect(await requestsAfter(9, undo: true), 0, reason: 'only 2 stars');
+    expect(await requestsAfter(10), 1);
+    expect(await requestsAfter(11), 1, reason: 'never twice');
+  });
+
+  testWidgets('does not ask for a rating after moving on', (tester) async {
+    var progress = Progress.empty();
+    for (var i = 0; i < 20; i++) {
+      progress = progress.withStars(i, 3);
+    }
+    final robot = await Robot.launch(tester, progress: progress);
+    final game = robot.bloc<GameBloc>()..add(const LevelStarted(0));
+    robot.bloc<NavigationCubit>().show(AppScreen.game);
+    await robot.wait(0.1);
+    await tester.runAsync(() => playLevel(game));
+    await robot.wait(1);
+    game.add(const NextLevelStarted());
+    await robot.wait(2);
+    expect(robot.review.requests, 0);
+  });
+
+  testWidgets('the final screen shows the total, with the last level', (
+    tester,
+  ) async {
+    var progress = Progress.empty();
+    for (var i = 0; i < levelCount - 1; i++) {
+      progress = progress.withStars(i, 3);
+    }
+    final robot = await Robot.launch(tester, progress: progress);
+    final game = robot.bloc<GameBloc>()..add(const LevelStarted(99));
+    robot.bloc<NavigationCubit>().show(AppScreen.game);
+    await robot.wait(0.1);
+    await tester.runAsync(() => playLevel(game));
+    await robot.wait(0.2);
+    final texts = robot.all<Label>().map((l) => l.text);
+    expect(texts, contains('300/300'));
+    expect(texts, contains('You collected every star!'));
   });
 
   testWidgets('Escape goes back', (tester) async {

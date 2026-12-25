@@ -46,6 +46,7 @@ Conventions:
 - The frog jumps to the nearest remaining leaf in a direction, across any gap, and cannot reverse.
 - There are 100 levels, played in order, with 1 to 3 stars each. The 10-level mode of version 1.x was removed.
 - When no jump is possible, undo and retry pulse. Until level 1 is completed, arrows show the possible jumps there.
+- The store's rating window is requested once, after a 3-star level, from 10 completed levels on (`RatingListener`). Do not add a custom rating dialog: Apple does not allow it.
 - Progress can be reset on the level select screen, after a confirmation.
 - Stars depend only on undos in the attempt that completes the level: none gives 3, up to 3 gives 2, more gives 1. A retry is free and sets the count back to zero. Time does not count. "How to play" explains this, so update it in every language when the rule changes.
 
@@ -56,7 +57,7 @@ Conventions:
 ## Before publishing
 
 - **Replace the music.** The tracks are temporary, and some come from commercial games. They are listed in `MusicTrack`, and were made from the MIDI files in `art/music`. Use M4A (AAC), which plays on every platform.
-- Set the App Store ID in `_appStoreUrl` (`game_page.dart`), and the signing team in the iOS and macOS projects.
+- Set the signing team in the iOS and macOS projects.
 - Confirm the rights for the font (Timotheos 2.10) and the sound effects.
 - Add `android/key.properties` with the signing key. Without it, release builds use the debug key, which Google Play rejects. Never commit keys.
 - The launcher icon was made from the title artwork; Google Play also needs a 512 px version.

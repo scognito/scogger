@@ -25,7 +25,6 @@ abstract interface class PlatformActions {
   bool get canExit;
   void exitApp();
   void confirmErase();
-  void maybeAskForRating();
   void openUrl(String url);
 
   /// Space taken by the camera cutout, in screen pixels.

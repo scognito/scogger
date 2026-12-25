@@ -19,12 +19,9 @@
   "eraseTitle": "Gesamten Fortschritt zurücksetzen?",
   "eraseText": "Alle deine Sterne werden gelöscht und du beginnst wieder bei Level 1. Das kann nicht rückgängig gemacht werden.",
   "instructions": "Springe auf alle Blätter, damit sie verschwinden. Du kannst nach vorne, links oder rechts springen, aber nicht zurück oder diagonal.\n\nSchaffst du ein Level, ohne Sprünge zurückzunehmen, bekommst du 3 Sterne. Bis zu 3 Rücknahmen geben 2 Sterne, mehr geben 1. Ein Neustart kostet nichts und zählt wieder ab null.",
-  "rateTitle": "Bewerte das Spiel!",
-  "rateText": "Wenn dir dieses Spiel gefällt, gib bitte eine Bewertung ab!",
-  "neverShowAgain": "Nicht mehr anzeigen",
-  "later": "Später",
   "levelSelect": "Level auswählen",
   "next": "Weiter",
   "retry": "Wiederholen",
-  "yes": "Ja"
+  "missingStars": "Schaffst du alle?",
+  "allStars": "Du hast alle Sterne!"
 }

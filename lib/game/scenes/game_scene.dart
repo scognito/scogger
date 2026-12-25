@@ -15,6 +15,7 @@ import '../../core/board.dart';
 import '../../core/direction.dart';
 import '../../core/level.dart' show gridSize;
 import '../../core/rules.dart';
+import '../../data/progress.dart';
 import '../components/frog.dart';
 import '../components/leaf_button.dart';
 import '../components/motion.dart';
@@ -523,6 +524,7 @@ class _GameCompleteOverlay extends Component
         position: Vector2(277, 309),
         anchor: Anchor.topCenter,
       ),
+      _TotalStars(),
       TapArea.fullScreen(
         onTap: (_) {
           if (_untilTap <= 0) _leave(game, AppScreen.title);
@@ -535,6 +537,74 @@ class _GameCompleteOverlay extends Component
   void update(double dt) {
     super.update(dt);
     _untilTap -= dt;
+  }
+}
+
+/// Stars earned in the whole game, on a panel like the frog's speech bubble.
+class _TotalStars extends PositionComponent with HasGameReference<ScoggerGame> {
+  _TotalStars() : super(position: Vector2(132, 384), size: Vector2(290, 80));
+
+  static final _fill = Paint()..color = const Color(0xFFFFFFFF);
+  static final _border = Paint()
+    ..color = const Color(0xFF35B5F0)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 4;
+
+  final _content = Component();
+
+  @override
+  void onLoad() {
+    addAll([
+      _content,
+      // The last level is saved just after this screen appears.
+      FlameBlocListener<ProgressCubit, Progress>(
+        bloc: game.progress,
+        onInitialState: _show,
+        onNewState: _show,
+      ),
+    ]);
+  }
+
+  void _show(Progress progress) {
+    const max = levelCount * maxStars;
+    final total = progress.totalStars;
+    final label = Label(
+      '$total/$max',
+      fontSize: 34,
+      color: hudTextColor,
+      position: Vector2(width / 2 + 20, 27),
+      anchor: Anchor.center,
+    );
+    _content
+      ..removeAll(_content.children)
+      ..addAll([
+        label,
+        SpriteComponent(
+          sprite: game.frames('starsbig.png', 3, columns: maxStars)[6],
+          position: Vector2(label.x - label.width / 2 - 24, 25),
+          size: Vector2(41, 40),
+          anchor: Anchor.center,
+        ),
+        Label(
+          total == max ? game.l10n.allStars : game.l10n.missingStars,
+          fontSize: 20,
+          color: orangeTextColor,
+          maxWidth: width - 30,
+          position: Vector2(width / 2, 60),
+          anchor: Anchor.center,
+        ),
+      ]);
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final shape = RRect.fromRectAndRadius(
+      size.toRect(),
+      const Radius.circular(16),
+    );
+    canvas
+      ..drawRRect(shape, _fill)
+      ..drawRRect(shape, _border);
   }
 }
 

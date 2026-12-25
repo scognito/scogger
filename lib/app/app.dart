@@ -5,16 +5,24 @@ import '../bloc/cubits.dart';
 import '../bloc/game_bloc.dart';
 import '../data/audio_service.dart';
 import '../data/progress_repository.dart';
+import '../data/review_service.dart';
 import '../game/layout.dart';
 import '../l10n/app_localizations.dart';
 import 'game_page.dart';
+import 'rating_listener.dart';
 import 'sound_listener.dart';
 
 class ScoggerApp extends StatelessWidget {
-  const ScoggerApp({required this.repository, required this.audio, super.key});
+  const ScoggerApp({
+    required this.repository,
+    required this.audio,
+    required this.review,
+    super.key,
+  });
 
   final ProgressRepository repository;
   final AudioService audio;
+  final ReviewService review;
 
   @override
   Widget build(BuildContext context) => RepositoryProvider.value(
@@ -37,7 +45,10 @@ class ScoggerApp extends StatelessWidget {
         theme: ThemeData(colorSchemeSeed: waterColor),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const SoundListener(child: GamePage()),
+        home: RatingListener(
+          review: review,
+          child: const SoundListener(child: GamePage()),
+        ),
       ),
     ),
   );

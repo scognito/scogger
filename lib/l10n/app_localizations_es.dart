@@ -69,18 +69,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Haz desaparecer todas las hojas saltando sobre ellas. Puedes saltar hacia delante, a la izquierda o a la derecha, pero no hacia atrás ni en diagonal.\n\nCompleta un nivel sin deshacer saltos para ganar 3 estrellas. Deshacer hasta 3 veces da 2 estrellas; más veces, solo 1. Reintentar es gratis y pone la cuenta a cero.';
 
   @override
-  String get rateTitle => '¡Valora el juego!';
-
-  @override
-  String get rateText => 'Si te gusta este juego, ¡valóralo, por favor!';
-
-  @override
-  String get neverShowAgain => 'No volver a mostrar';
-
-  @override
-  String get later => 'Más tarde';
-
-  @override
   String get levelSelect => 'Elegir nivel';
 
   @override
@@ -90,5 +78,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get retry => 'Reintentar';
 
   @override
-  String get yes => 'Sí';
+  String get missingStars => '¿Puedes conseguirlas todas?';
+
+  @override
+  String get allStars => '¡Tienes todas las estrellas!';
 }

@@ -69,18 +69,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Make all the leaves disappear by jumping on them. You can jump forwards, left or right, but not backwards or diagonally.\n\nComplete a level without undo to earn 3 stars. Up to 3 undos give 2 stars, and more give 1. You can retry as often as you like: the undos then start again from zero.';
 
   @override
-  String get rateTitle => 'Rate the game!';
-
-  @override
-  String get rateText => 'If you like this game, please rate it!';
-
-  @override
-  String get neverShowAgain => 'Never show again';
-
-  @override
-  String get later => 'Later';
-
-  @override
   String get levelSelect => 'Level select';
 
   @override
@@ -90,5 +78,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retry => 'Retry';
 
   @override
-  String get yes => 'Yes';
+  String get missingStars => 'Can you collect them all?';
+
+  @override
+  String get allStars => 'You collected every star!';
 }

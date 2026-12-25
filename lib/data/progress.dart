@@ -16,6 +16,8 @@ class Progress extends Equatable {
   /// Index of the first level still to be played, or -1 when there is none.
   int get nextLevel => stars.indexOf(notPlayed);
 
+  int get completedLevels => stars.where((v) => v != notPlayed).length;
+
   int get totalStars => stars.fold(0, (sum, v) => v > 0 ? sum + v : sum);
 
   /// A level is unlocked once played, or when it is the first unplayed one.

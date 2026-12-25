@@ -69,18 +69,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Laat alle bladeren verdwijnen door erop te springen. Je kunt vooruit, naar links of naar rechts springen, maar niet achteruit of schuin.\n\nVoltooi een level zonder terugdraaien voor 3 sterren. Tot 3 keer terugdraaien geeft 2 sterren, vaker geeft er 1. Opnieuw beginnen is gratis en telt weer vanaf nul.';
 
   @override
-  String get rateTitle => 'Beoordeel het spel!';
-
-  @override
-  String get rateText => 'Vind je dit spel leuk? Geef dan een beoordeling!';
-
-  @override
-  String get neverShowAgain => 'Niet meer tonen';
-
-  @override
-  String get later => 'Later';
-
-  @override
   String get levelSelect => 'Levelkeuze';
 
   @override
@@ -90,5 +78,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get retry => 'Opnieuw';
 
   @override
-  String get yes => 'Ja';
+  String get missingStars => 'Kun je ze allemaal verzamelen?';
+
+  @override
+  String get allStars => 'Je hebt alle sterren!';
 }

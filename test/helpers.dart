@@ -4,6 +4,7 @@ import 'package:scogger/core/direction.dart';
 import 'package:scogger/core/level.dart';
 import 'package:scogger/data/audio_service.dart';
 import 'package:scogger/data/progress_repository.dart';
+import 'package:scogger/data/review_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Finds the jumps that clear [level], or null when there is no solution.
@@ -61,4 +62,14 @@ class FakeAudio implements AudioService {
 
   @override
   Future<void> playEffect(SoundEffect effect) async => effects.add(effect);
+}
+
+class FakeReview implements ReviewService {
+  int requests = 0;
+
+  @override
+  Future<bool> request() async {
+    requests++;
+    return true;
+  }
 }

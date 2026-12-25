@@ -83,7 +83,6 @@ class TitleScene extends Component
         () {
           game.levelSelect.showLevel(max(0, game.progress.state.nextLevel));
           game.navigation.show(AppScreen.levelSelect);
-          game.actions.maybeAskForRating();
         },
       ),
       (game.l10n.howToPlay, bloc.showHowToPlay),

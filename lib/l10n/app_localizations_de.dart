@@ -69,19 +69,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Springe auf alle Blätter, damit sie verschwinden. Du kannst nach vorne, links oder rechts springen, aber nicht zurück oder diagonal.\n\nSchaffst du ein Level, ohne Sprünge zurückzunehmen, bekommst du 3 Sterne. Bis zu 3 Rücknahmen geben 2 Sterne, mehr geben 1. Ein Neustart kostet nichts und zählt wieder ab null.';
 
   @override
-  String get rateTitle => 'Bewerte das Spiel!';
-
-  @override
-  String get rateText =>
-      'Wenn dir dieses Spiel gefällt, gib bitte eine Bewertung ab!';
-
-  @override
-  String get neverShowAgain => 'Nicht mehr anzeigen';
-
-  @override
-  String get later => 'Später';
-
-  @override
   String get levelSelect => 'Level auswählen';
 
   @override
@@ -91,5 +78,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get retry => 'Wiederholen';
 
   @override
-  String get yes => 'Ja';
+  String get missingStars => 'Schaffst du alle?';
+
+  @override
+  String get allStars => 'Du hast alle Sterne!';
 }

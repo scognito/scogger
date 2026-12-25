@@ -19,12 +19,9 @@
   "eraseTitle": "Azzerare tutti i progressi?",
   "eraseText": "Tutte le stelle verranno cancellate e ricomincerai dal livello 1. L'operazione non può essere annullata.",
   "instructions": "Fai sparire tutte le foglie saltandoci sopra. Puoi saltare in avanti, a sinistra o a destra, ma non indietro o in diagonale.\n\nCompleta un livello senza annullare salti per ottenere 3 stelle. Fino a 3 salti annullati valgono 2 stelle, di più solo 1. Riprovare è gratis e azzera il conteggio.",
-  "rateTitle": "Vota il gioco!",
-  "rateText": "Se ti piace questo gioco, per favore votalo!",
-  "neverShowAgain": "Non mostrare più",
-  "later": "Più tardi",
   "levelSelect": "Scegli livello",
   "next": "Avanti",
   "retry": "Riprova",
-  "yes": "Sì"
+  "missingStars": "Riesci a ottenerle tutte?",
+  "allStars": "Hai ottenuto tutte le stelle!"
 }

@@ -45,9 +45,9 @@ class ProgressRepository {
     await _prefs.setString(_starsKey, progress.stars.join('|'));
   }
 
-  bool get ratingDismissed => _prefs.getBool(_ratingKey) ?? false;
+  bool get ratingAsked => _prefs.getBool(_ratingKey) ?? false;
 
-  Future<void> dismissRating() => _prefs.setBool(_ratingKey, true);
+  Future<void> markRatingAsked() => _prefs.setBool(_ratingKey, true);
 
   static Future<Map<String, Object?>> _readLegacyFromPlatform() async =>
       await _channel.invokeMapMethod<String, Object?>('read') ?? const {};
