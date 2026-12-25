@@ -45,17 +45,19 @@ class FlameAudioService implements AudioService {
 
   static const _volume = 0.2;
 
-  static Future<FlameAudioService> load() async {
+  /// Loads in the background, so that the app does not wait for sound.
+  factory FlameAudioService.start() {
     final unlocked = kIsWeb ? _firstInteraction() : Future<void>.value();
     final service = FlameAudioService._(unlocked);
-    if (kIsWeb) {
-      unawaited(unlocked.then((_) => service._loadEffects()));
-    } else {
-      await service._loadEffects();
-    }
-    await service._music.setAudioContext(
-      AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build(),
+    unawaited(
+      service._enqueue(
+        () => service._music.setAudioContext(
+          AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers)
+              .build(),
+        ),
+      ),
     );
+    unawaited(unlocked.then((_) => service._loadEffects()));
     return service;
   }
 

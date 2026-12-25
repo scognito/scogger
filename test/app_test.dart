@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:scogger/app/app.dart';
 import 'package:scogger/app/game_dialog.dart';
 import 'package:scogger/app/game_page.dart';
+import 'package:scogger/app/loading_screen.dart';
 import 'package:scogger/bloc/cubits.dart';
 import 'package:scogger/bloc/game_bloc.dart';
 import 'package:scogger/core/board.dart';
@@ -565,6 +566,23 @@ void main() {
     final texts = robot.all<Label>().map((l) => l.text);
     expect(texts, contains('300/300'));
     expect(texts, contains('You collected every star!'));
+  });
+
+  testWidgets('the loading screen shows the logo in the centre', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const Directionality(
+        textDirection: TextDirection.ltr,
+        child: LoadingScreen(),
+      ),
+    );
+    await tester.runAsync(LoadingScreen.precache);
+    await tester.pump();
+    final logo = tester.getRect(find.byType(Image));
+    expect(logo.width, 176);
+    expect(logo.height, closeTo(62, 1));
+    expect(logo.center, tester.getCenter(find.byType(LoadingScreen)));
   });
 
   testWidgets('Escape goes back', (tester) async {

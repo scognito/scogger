@@ -14,6 +14,7 @@ import '../game/scogger_game.dart';
 import '../l10n/app_localizations.dart';
 import 'edge_swipe.dart';
 import 'game_dialog.dart';
+import 'loading_screen.dart';
 
 /// Hosts the Flame game and handles Back, the app lifecycle and dialogs.
 class GamePage extends StatefulWidget {
@@ -101,6 +102,7 @@ class _GamePageState extends State<GamePage> implements PlatformActions {
           onBack: _onSwipe,
           child: GameWidget.controlled(
             key: ValueKey(l10n.localeName),
+            loadingBuilder: (_) => const LoadingScreen(),
             gameFactory: () => ScoggerGame(
               l10n: l10n,
               actions: this,

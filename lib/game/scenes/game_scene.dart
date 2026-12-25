@@ -285,9 +285,9 @@ class _Hud extends Component
     );
     _number = Label(
       '',
-      fontSize: 58,
+      fontSize: 47,
       color: hudTextColor,
-      position: Vector2(word.x + word.width + 8, 6),
+      position: Vector2(word.x + word.width + 8, 13),
     );
     final audioButton = _button(
       Icons.volume_up_rounded,
