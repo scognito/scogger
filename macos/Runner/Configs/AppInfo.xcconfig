@@ -11,4 +11,4 @@ PRODUCT_NAME = scogger
 PRODUCT_BUNDLE_IDENTIFIER = it.scognito.scogger
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 it.scognito. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 Scognito
