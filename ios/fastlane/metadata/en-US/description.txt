@@ -1,0 +1,21 @@
+Help the frog clear the pond! Jump on every leaf, but plan ahead: each leaf disappears as soon as you leave it, and the frog never jumps backward.
+
+The rules take seconds to learn. The 100 levels will take you much longer.
+
+HOW IT WORKS
+• Jump forward, left or right, across any gap
+• No jumps backward or diagonally
+• Clear all the leaves to complete the level
+
+FEATURES
+• 100 levels of increasing difficulty
+• Up to 3 stars for each level: the fewer jumps you undo, the more you earn
+• Undo and retry as often as you like
+• No timer: think as long as you need
+• Playable offline
+• No ads, no accounts, no tracking
+• In English, Dutch, French, German, Italian and Spanish
+
+Scogger was born in 2008 as a small homebrew game. This is a new version with the same 100 puzzles, ready for a new generation of frogs.
+
+Can you collect all 300 stars?

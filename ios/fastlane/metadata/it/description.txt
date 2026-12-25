@@ -1,0 +1,21 @@
+Aiuta la rana a ripulire lo stagno! Salta su tutte le foglie, ma pensa in anticipo: ogni foglia sparisce appena la lasci, e la rana non salta mai all'indietro.
+
+Le regole si imparano in pochi secondi. Per i 100 livelli ci vorrà molto di più.
+
+COME FUNZIONA
+• Salta in avanti, a sinistra o a destra, a qualsiasi distanza
+• Niente salti all'indietro o in diagonale
+• Fai sparire tutte le foglie per completare il livello
+
+CARATTERISTICHE
+• 100 livelli di difficoltà crescente
+• Fino a 3 stelle per livello: meno salti annulli, più ne ottieni
+• Annulla e riprova quando vuoi
+• Nessun limite di tempo: pensa con calma
+• Si gioca anche offline
+• Niente pubblicità, account o tracciamento
+• In italiano, francese, inglese, olandese, spagnolo e tedesco
+
+Scogger è nato nel 2008 come piccolo gioco amatoriale. Questa è una nuova versione con gli stessi 100 rompicapi, pronta per una nuova generazione di rane.
+
+Riesci a raccogliere tutte le 300 stelle?

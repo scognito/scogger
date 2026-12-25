@@ -1,0 +1,21 @@
+Aide la grenouille à vider l'étang ! Saute sur toutes les feuilles, mais réfléchis bien : chaque feuille disparaît dès que tu la quittes, et la grenouille ne saute jamais en arrière.
+
+Les règles s'apprennent en quelques secondes. Les 100 niveaux te demanderont bien plus de temps.
+
+COMMENT JOUER
+• Saute en avant, à gauche ou à droite, quelle que soit la distance
+• Pas de saut en arrière ni en diagonale
+• Fais disparaître toutes les feuilles pour terminer le niveau
+
+CARACTÉRISTIQUES
+• 100 niveaux de difficulté croissante
+• Jusqu'à 3 étoiles par niveau : moins tu annules de sauts, plus tu en gagnes
+• Annule et recommence autant que tu veux
+• Aucune limite de temps : réfléchis tranquillement
+• Jouable hors ligne
+• Pas de publicité, pas de compte, pas de suivi
+• En français, allemand, anglais, espagnol, italien et néerlandais
+
+Scogger est né en 2008 comme petit jeu amateur. Voici une nouvelle version avec les mêmes 100 casse-têtes, prête pour une nouvelle génération de grenouilles.
+
+Sauras-tu gagner les 300 étoiles ?

@@ -1,0 +1,5 @@
+Scogger is an offline puzzle game. No account or special setup is needed.
+
+To play: tap the frog on the title screen, choose Start, then tap on the side of the frog where you want to jump. Jump on every leaf to complete a level. Levels are unlocked in order.
+
+The game contains no ads, purchases, analytics or tracking.

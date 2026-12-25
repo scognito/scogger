@@ -1,0 +1,21 @@
+¡Ayuda a la rana a despejar el estanque! Salta sobre todas las hojas, pero piensa con antelación: cada hoja desaparece en cuanto la dejas, y la rana nunca salta hacia atrás.
+
+Las reglas se aprenden en segundos. Los 100 niveles te llevarán mucho más.
+
+CÓMO FUNCIONA
+• Salta hacia delante, a la izquierda o a la derecha, a cualquier distancia
+• Sin saltos hacia atrás ni en diagonal
+• Haz desaparecer todas las hojas para completar el nivel
+
+CARACTERÍSTICAS
+• 100 niveles de dificultad creciente
+• Hasta 3 estrellas por nivel: cuantos menos saltos deshagas, más consigues
+• Deshaz y reintenta siempre que quieras
+• Sin límite de tiempo: piensa con calma
+• Se puede jugar sin conexión
+• Sin anuncios, sin cuentas y sin rastreo
+• En español, alemán, francés, inglés, italiano y neerlandés
+
+Scogger nació en 2008 como un pequeño juego de aficionado. Esta es una nueva versión con los mismos 100 rompecabezas, lista para una nueva generación de ranas.
+
+¿Conseguirás las 300 estrellas?

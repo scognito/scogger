@@ -1,0 +1,21 @@
+Help de kikker de vijver leeg te maken! Spring op elk blad, maar denk vooruit: elk blad verdwijnt zodra je het verlaat, en de kikker springt nooit achteruit.
+
+De regels leer je in een paar seconden. Over de 100 levels doe je veel langer.
+
+ZO WERKT HET
+• Spring vooruit, naar links of naar rechts, over elke afstand
+• Niet achteruit of schuin springen
+• Laat alle bladeren verdwijnen om het level te voltooien
+
+KENMERKEN
+• 100 levels die steeds moeilijker worden
+• Tot 3 sterren per level: hoe minder sprongen je terugdraait, hoe meer je er verdient
+• Terugdraaien en opnieuw beginnen zo vaak je wilt
+• Geen tijdslimiet: denk rustig na
+• Ook offline te spelen
+• Geen advertenties, geen account, geen tracking
+• In het Nederlands, Duits, Engels, Frans, Italiaans en Spaans
+
+Scogger ontstond in 2008 als klein hobbyproject. Dit is een nieuwe versie met dezelfde 100 puzzels, klaar voor een nieuwe generatie kikkers.
+
+Verdien jij alle 300 sterren?

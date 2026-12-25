@@ -1,0 +1,9 @@
+# Uploads the store texts and screenshots, never the app itself:
+#   cd ios && fastlane deliver
+app_identifier "it.scognito.scogger"
+metadata_path "./fastlane/metadata"
+screenshots_path "./fastlane/screenshots"
+skip_binary_upload true
+submit_for_review false
+automatic_release false
+overwrite_screenshots true
