@@ -37,6 +37,8 @@ Conventions:
 - Back, Escape and a swipe from the left edge all call `goBack()`. The swipe is ignored while playing.
 - iOS and the web have no Exit button. On the web, audio starts with the first click, tap or key press, because browsers block it before.
 - Dialogs use `GameDialog`, which has the game's panel, font and buttons. Buttons in a level and on its overlays show Material icons.
+- Each music track has its own player, loaded once at the start. Loading a track during play freezes the app for about 0.2 seconds on Android.
+- The screen stays on while the app is open (`MainActivity.kt`, `AppDelegate.swift`).
 - Movement uses pixels per second and `dt`, never pixels per frame.
 - Every sound goes through `SoundCubit`, so that mute always applies.
 - Import `package:material_ui/material_ui.dart`, not `package:flutter/material.dart`.

@@ -49,15 +49,7 @@ class FlameAudioService implements AudioService {
   factory FlameAudioService.start() {
     final unlocked = kIsWeb ? _firstInteraction() : Future<void>.value();
     final service = FlameAudioService._(unlocked);
-    unawaited(
-      service._enqueue(
-        () => service._music.setAudioContext(
-          AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers)
-              .build(),
-        ),
-      ),
-    );
-    unawaited(unlocked.then((_) => service._loadEffects()));
+    unawaited(unlocked.then((_) => service._load()));
     return service;
   }
 
@@ -87,6 +79,13 @@ class FlameAudioService implements AudioService {
     return done.future;
   }
 
+  /// The title music is requested before this, so it does not have to wait.
+  Future<void> _load() async {
+    await _loadEffects();
+    // On the web, tracks are only downloaded when they are needed.
+    if (!kIsWeb) MusicTrack.values.forEach(_preload);
+  }
+
   Future<void> _loadEffects() async {
     for (final file in SoundEffect.values.expand((e) => e.files)) {
       try {
@@ -98,7 +97,11 @@ class FlameAudioService implements AudioService {
   }
 
   final _pools = <String, AudioPool>{};
-  final _music = AudioPlayer()..audioCache = FlameAudio.audioCache;
+
+  /// One player for each track. Loading a track blocks the app for a moment on
+  /// Android, so it must not happen when the music changes.
+  final _players = <MusicTrack, AudioPlayer>{};
+  AudioPlayer? _current;
   final _random = Random();
   Future<void> _queue;
 
@@ -113,23 +116,43 @@ class FlameAudioService implements AudioService {
         }
       });
 
-  @override
-  Future<void> playMusic(MusicTrack track) => _enqueue(() async {
-    await _music.stop();
-    await _music.setReleaseMode(
+  void _preload(MusicTrack track) =>
+      unawaited(_enqueue(() => _playerFor(track)));
+
+  Future<AudioPlayer> _playerFor(MusicTrack track) async {
+    if (_players[track] case final player?) return player;
+    final player = AudioPlayer()..audioCache = FlameAudio.audioCache;
+    await player.setAudioContext(
+      AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build(),
+    );
+    await player.setReleaseMode(
       track.loops ? ReleaseMode.loop : ReleaseMode.stop,
     );
-    await _music.play(AssetSource(track.file), volume: _volume);
+    await player.setVolume(_volume);
+    await player.setSource(AssetSource(track.file));
+    return _players[track] = player;
+  }
+
+  @override
+  Future<void> playMusic(MusicTrack track) => _enqueue(() async {
+    await _current?.stop();
+    _current = null;
+    final player = await _playerFor(track);
+    _current = player;
+    await player.resume();
   });
 
   @override
-  Future<void> stopMusic() => _enqueue(_music.stop);
+  Future<void> stopMusic() => _enqueue(() async {
+    await _current?.stop();
+    _current = null;
+  });
 
   @override
-  Future<void> pauseMusic() => _enqueue(_music.pause);
+  Future<void> pauseMusic() => _enqueue(() async => _current?.pause());
 
   @override
-  Future<void> resumeMusic() => _enqueue(_music.resume);
+  Future<void> resumeMusic() => _enqueue(() async => _current?.resume());
 
   @override
   Future<void> playEffect(SoundEffect effect) async {
