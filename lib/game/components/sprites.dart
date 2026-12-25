@@ -3,8 +3,9 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/game.dart';
-import 'package:flutter/painting.dart' show TextStyle;
+import 'package:flutter/widgets.dart' show IconData, TextStyle;
 
+import '../layout.dart';
 import 'motion.dart';
 
 /// Sprite with smooth scaling, because screens are larger than the artwork.
@@ -59,19 +60,45 @@ class Label extends TextComponent<TextPaint> {
     super.position,
     super.anchor,
     super.priority,
+    this._fontFamily = 'Timoteo',
   }) : _fontSize = fontSize,
-       super(text: text, textRenderer: _paint(fontSize, color)) {
+       super(text: text, textRenderer: _paint(_fontFamily, fontSize, color)) {
     _fit();
   }
 
+  /// An icon centred on [position].
+  Label.icon(
+    IconData icon, {
+    required double size,
+    required Color color,
+    Vector2? position,
+    int? priority,
+  }) : this(
+         _character(icon),
+         fontSize: size,
+         color: color,
+         position: position,
+         anchor: Anchor.center,
+         priority: priority,
+         fontFamily: icon.fontFamily!,
+       );
+
+  static String _character(IconData icon) =>
+      String.fromCharCode(icon.codePoint);
+
   final double maxWidth;
   final double _fontSize;
+  final String _fontFamily;
 
-  static TextPaint _paint(double fontSize, Color color) => TextPaint(
-    style: TextStyle(fontFamily: 'Timoteo', fontSize: fontSize, color: color),
-  );
+  static TextPaint _paint(String font, double fontSize, Color color) =>
+      TextPaint(
+        style: TextStyle(fontFamily: font, fontSize: fontSize, color: color),
+      );
 
-  set color(Color color) => textRenderer = _paint(_fontSize, color);
+  set color(Color color) =>
+      textRenderer = _paint(_fontFamily, _fontSize, color);
+
+  set icon(IconData icon) => text = _character(icon);
 
   @override
   set text(String value) {
@@ -133,6 +160,33 @@ class SpriteButton extends SpriteComponent with TapCallbacks, PressBounce {
 
   @override
   void onTapCancel(TapCancelEvent event) => showPressed(false);
+}
+
+/// Square orange button with an icon.
+class IconTile extends SpriteButton {
+  IconTile({
+    required FlameGame game,
+    required IconData icon,
+    required Vector2 center,
+    required super.onPressed,
+  }) : _icon = Label.icon(
+         icon,
+         size: 38,
+         color: iconColor,
+         position: Vector2.all(_size / 2),
+       ),
+       super(
+         frames: game.frames('button_icon_level.png', 4),
+         position: center - Vector2.all(_size / 2),
+         size: Vector2.all(_size),
+       ) {
+    add(_icon);
+  }
+
+  static const _size = 68.0;
+  final Label _icon;
+
+  set icon(IconData icon) => _icon.icon = icon;
 }
 
 /// Invisible area that reacts to taps, or just stops them.

@@ -26,18 +26,13 @@ class GameBloc extends Bloc<GameEvent, GameState> {
         levelsStarted: state.levelsStarted + 1,
       );
     });
-    on<LevelReplayed>((_, emit) {
-      if (state.status == GameStatus.levelComplete) _restart(emit, retries: 0);
-    });
     on<LevelRetried>((_, emit) {
-      if (_isPlaying) _restart(emit, retries: state.retries + 1);
+      if (!_isPlaying && state.status != GameStatus.levelComplete) return;
+      _start(emit, index: state.levelIndex, levelsStarted: state.levelsStarted);
     });
     on<JumpRequested>(_onJumpRequested);
     on<JumpLanded>(_onJumpLanded);
     on<JumpUndone>(_onJumpUndone);
-    on<SecondElapsed>((_, emit) {
-      if (_isPlaying) emit(state.copyWith(seconds: state.seconds + 1));
-    });
     on<GamePaused>((_, emit) {
       if (_isPlaying) emit(state.copyWith(status: GameStatus.paused));
     });
@@ -53,26 +48,17 @@ class GameBloc extends Bloc<GameEvent, GameState> {
 
   bool get _isPlaying => state.status == GameStatus.playing;
 
-  void _restart(Emitter<GameState> emit, {required int retries}) => _start(
-    emit,
-    index: state.levelIndex,
-    levelsStarted: state.levelsStarted,
-    retries: retries,
-  );
-
-  /// Every counter starts from zero here unless given explicitly, so nothing
-  /// can carry over from an earlier level.
+  /// Undos start from zero here, so nothing can carry over from an earlier
+  /// attempt or level.
   void _start(
     Emitter<GameState> emit, {
     required int index,
     required int levelsStarted,
-    int retries = 0,
   }) => emit(
     GameState(
       levelIndex: index,
       board: Board.fromLevel(levels[index]),
       status: GameStatus.playing,
-      retries: retries,
       attempt: state.attempt + 1,
       levelsStarted: levelsStarted,
     ),
@@ -98,12 +84,7 @@ class GameBloc extends Bloc<GameEvent, GameState> {
       return;
     }
 
-    final stars = rate(
-      index: state.levelIndex,
-      undos: state.undos,
-      retries: state.retries,
-      seconds: state.seconds,
-    );
+    final stars = rate(undos: state.undos);
     emit(
       state.copyWith(
         isJumping: false,

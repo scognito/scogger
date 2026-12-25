@@ -214,7 +214,7 @@ abstract class AppLocalizations {
   /// No description provided for @instructions.
   ///
   /// In en, this message translates to:
-  /// **'Make all the leaves disappear by jumping on them. You can jump forwards, left or right, but not backwards or diagonally. You complete a level by jumping on every leaf.'**
+  /// **'Make all the leaves disappear by jumping on them. You can jump forwards, left or right, but not backwards or diagonally.\n\nComplete a level without undo to earn 3 stars. Up to 3 undos give 2 stars, and more give 1. You can retry as often as you like: the undos then start again from zero.'**
   String get instructions;
 
   /// No description provided for @rateTitle.

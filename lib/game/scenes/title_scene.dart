@@ -1,10 +1,11 @@
 import 'dart:math';
+import 'dart:ui';
 
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/text.dart';
 import 'package:flame_bloc/flame_bloc.dart';
-import 'package:flutter/painting.dart' show Color, EdgeInsets, TextStyle;
+import 'package:flutter/painting.dart' show EdgeInsets, TextStyle;
 
 import '../../bloc/cubits.dart';
 import '../../data/audio_service.dart';
@@ -15,7 +16,8 @@ import '../layout.dart';
 import '../scogger_game.dart';
 
 const _black = Color(0xFF000000);
-const _authorUrl = 'https://scognito.wordpress.com';
+const _authorUrl = 'https://pietrodivita.it';
+const _artistUrl = 'https://2dgameartguru.com/';
 
 class TitleScene extends Component
     with
@@ -116,7 +118,7 @@ class TitleScene extends Component
           text,
           fontSize: size,
           color: color,
-          maxWidth: 260,
+          maxWidth: 225,
           position: Vector2(x, y),
           anchor: Anchor.topCenter,
         );
@@ -126,17 +128,19 @@ class TitleScene extends Component
     final l10n = game.l10n;
     return [
       ..._panel(),
-      text(l10n.credits, canvasWidth / 2, 155, 34, lightBlueTextColor),
+      text(l10n.credits, canvasWidth / 2, 155, 34, hudTextColor),
       text(l10n.programming, left, 215, 34, heading),
       text(l10n.graphics, right, 215, 34, heading),
       text('Scognito', left, 260, 34, orangeTextColor),
-      text('SpriteAttack', right, 260, 34, orangeTextColor),
-      text('scognito.wordpress.com', left, 310, 15, _black),
-      TapArea(
-        position: Vector2(left - 130, 255),
-        size: Vector2(260, 85),
-        onTap: (_) => game.actions.openUrl(_authorUrl),
-      ),
+      text('2D Game Art Guru', right, 260, 34, orangeTextColor),
+      text('pietrodivita.it', left, 310, 15, _black),
+      text('2dgameartguru.com', right, 310, 15, _black),
+      for (final (x, url) in const [(left, _authorUrl), (right, _artistUrl)])
+        TapArea(
+          position: Vector2(x - 130, 255),
+          size: Vector2(260, 85),
+          onTap: (_) => game.actions.openUrl(url),
+        ),
     ];
   }
 
@@ -147,12 +151,12 @@ class TitleScene extends Component
       textRenderer: TextPaint(
         style: const TextStyle(
           fontFamily: 'Timoteo',
-          fontSize: 24,
+          fontSize: 20,
           color: buttonTextColor,
         ),
       ),
-      boxConfig: const TextBoxConfig(maxWidth: 520, margins: EdgeInsets.zero),
-      position: Vector2(142, 158),
+      boxConfig: const TextBoxConfig(maxWidth: 490, margins: EdgeInsets.zero),
+      position: Vector2(158, 172),
       pixelRatio: 3,
     ),
   ];
@@ -162,11 +166,21 @@ class TitleScene extends Component
 class _TitleFrog extends SpriteComponent
     with HasGameReference<ScoggerGame>, TapCallbacks {
   _TitleFrog({required this.onGone})
-    : super(position: Vector2(359, 37), size: Vector2(265, 410));
+    : super(position: Vector2(359, _groundY), size: Vector2(265, 410));
 
   static const _blinkTimes = [0.1, 0.1, 3.0];
-  static const _jumpFrameTime = 0.07;
-  static const _jumpSpeed = 1500.0;
+
+  /// When each jump frame starts. The frog rises within the first frames, and
+  /// is in the air from [_takeOffFrame], where it must keep moving.
+  static const _jumpStarts = [0.0, 0.12, 0.18, 0.24, 0.3, 0.36];
+  static const _takeOffFrame = 4;
+  static const _jumpSpeed = 1600.0;
+
+  static const _groundY = 37.0;
+
+  /// The take-off frame also holds the shadow, below this height.
+  static const _shadowTop = 365.0;
+  static const _shadowSeconds = 0.15;
 
   final void Function() onGone;
 
@@ -195,16 +209,42 @@ class _TitleFrog extends SpriteComponent
       }
       return;
     }
-    final frame = _time ~/ _jumpFrameTime;
-    if (frame < _jump.length) {
-      sprite = _jump[frame];
-      return;
-    }
-    y -= _jumpSpeed * dt;
+    sprite = _jump[_jumpStarts.lastIndexWhere((start) => _time >= start)];
+    if (_airTime < 0) return;
+    y = _groundY - _jumpSpeed * _airTime;
     if (y + height <= game.visibleArea.top) {
       removeFromParent();
       onGone();
     }
+  }
+
+  /// Seconds since the take-off, negative before it.
+  double get _airTime => _isJumping ? _time - _jumpStarts[_takeOffFrame] : -1;
+
+  /// In the air, the shadow stays on the ground and fades.
+  @override
+  void render(Canvas canvas) {
+    if (_airTime < 0) return super.render(canvas);
+    final takeOff = _jump[_takeOffFrame];
+    canvas.save();
+    if (sprite == takeOff) {
+      canvas.clipRect(Rect.fromLTWH(0, 0, width, _shadowTop));
+    }
+    super.render(canvas);
+    canvas.restore();
+
+    final opacity = 1 - _airTime / _shadowSeconds;
+    if (opacity <= 0) return;
+    canvas
+      ..save()
+      ..translate(0, _groundY - y)
+      ..clipRect(Rect.fromLTRB(0, _shadowTop, width, height));
+    takeOff.render(
+      canvas,
+      size: size,
+      overridePaint: Paint()..color = Color.fromRGBO(0, 0, 0, opacity),
+    );
+    canvas.restore();
   }
 
   @override

@@ -66,7 +66,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get instructions =>
-      'Lass alle Blätter verschwinden, indem du darauf springst. Du kannst nach vorne, links oder rechts springen, aber nicht rückwärts oder diagonal. Du schließt ein Level ab, indem du auf alle Blätter springst.';
+      'Springe auf alle Blätter, damit sie verschwinden. Du kannst nach vorne, links oder rechts springen, aber nicht zurück oder diagonal.\n\nSchaffst du ein Level, ohne Sprünge zurückzunehmen, bekommst du 3 Sterne. Bis zu 3 Rücknahmen geben 2 Sterne, mehr geben 1. Ein Neustart kostet nichts und zählt wieder ab null.';
 
   @override
   String get rateTitle => 'Bewerte das Spiel!';

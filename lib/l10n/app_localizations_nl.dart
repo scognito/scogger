@@ -66,7 +66,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get instructions =>
-      'Laat alle bladeren verdwijnen door erop te springen. Je kunt vooruit, naar links of naar rechts springen, maar niet achteruit of schuin. Je voltooit een level door over alle bladeren te springen.';
+      'Laat alle bladeren verdwijnen door erop te springen. Je kunt vooruit, naar links of naar rechts springen, maar niet achteruit of schuin.\n\nVoltooi een level zonder terugdraaien voor 3 sterren. Tot 3 keer terugdraaien geeft 2 sterren, vaker geeft er 1. Opnieuw beginnen is gratis en telt weer vanaf nul.';
 
   @override
   String get rateTitle => 'Beoordeel het spel!';

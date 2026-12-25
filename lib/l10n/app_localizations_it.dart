@@ -66,7 +66,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get instructions =>
-      'Fai sparire tutte le foglie saltandoci sopra. Puoi saltare in avanti, a sinistra o a destra, ma non indietro o in diagonale. Completi un livello saltando su tutte le foglie.';
+      'Fai sparire tutte le foglie saltandoci sopra. Puoi saltare in avanti, a sinistra o a destra, ma non indietro o in diagonale.\n\nCompleta un livello senza annullare salti per ottenere 3 stelle. Fino a 3 salti annullati valgono 2 stelle, di più solo 1. Riprovare è gratis e azzera il conteggio.';
 
   @override
   String get rateTitle => 'Vota il gioco!';

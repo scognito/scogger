@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:scogger/app/app.dart';
+import 'package:scogger/app/game_dialog.dart';
 import 'package:scogger/app/game_page.dart';
 import 'package:scogger/bloc/cubits.dart';
 import 'package:scogger/bloc/game_bloc.dart';
@@ -389,7 +390,9 @@ void main() {
     final game = robot.bloc<GameBloc>()..add(const LevelStarted(0));
     robot.bloc<NavigationCubit>().show(AppScreen.game);
     await robot.wait(0.2);
-    game.add(const LevelRetried()); // Costs one of the three stars.
+    game
+      ..add(JumpRequested(solve(robot.state.level)!.first))
+      ..add(const JumpUndone()); // Costs one of the three stars.
     await robot.wait(0.2);
     await tester.runAsync(() => playLevel(game));
     await robot.wait(0.1);
@@ -457,7 +460,7 @@ void main() {
     await tester.runAsync(() => playLevel(game));
     await robot.wait(0.2);
     expect(robot.all<HintArrow>(), isEmpty);
-    game.add(const LevelReplayed());
+    game.add(const LevelRetried());
     await robot.wait(0.2);
     expect(robot.all<HintArrow>(), isEmpty);
   });
@@ -473,6 +476,29 @@ void main() {
     expect(robot.bloc<LevelSelectCubit>().state, 2);
     expect(robot.all<SpriteButton>().where((b) => b.pulsing), hasLength(1));
     expect(robot.all<Label>().map((l) => l.text), contains('90/300'));
+  });
+
+  testWidgets('the big frog never stops in the air', (tester) async {
+    final robot = await Robot.launch(tester);
+    final frog = robot.all<SpriteComponent>().singleWhere(
+      (c) => c.size == Vector2(265, 410),
+    );
+    final ground = frog.y;
+    await robot.tap(490, 240);
+    final heights = <double>[];
+    final framesOnGround = <Sprite?>{};
+    while (frog.isMounted) {
+      heights.add(frog.y);
+      if (frog.y == ground) framesOnGround.add(frog.sprite);
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    final airborne = heights.skipWhile((y) => y == ground).toList();
+    // The last two of the six frames show it in the air.
+    expect(framesOnGround, hasLength(4));
+    expect(airborne, isNotEmpty);
+    for (var i = 1; i < airborne.length; i++) {
+      expect(airborne[i - 1] - airborne[i], closeTo(1600 * 0.016, 1));
+    }
   });
 
   testWidgets('Escape goes back', (tester) async {
@@ -511,6 +537,18 @@ void main() {
     expect(robot.all<LeafButton>().map((b) => b.text), ['Main Menu']);
     await robot.tap(64, 452);
     expect(robot.bloc<NavigationCubit>().state, AppScreen.title);
+  });
+
+  testWidgets('a tap on the dialog keeps it open', (tester) async {
+    final robot = await Robot.launch(tester);
+    robot.game.actions.confirmErase();
+    await tester.pumpAndSettleGame();
+    await robot.tap(400, 230);
+    await tester.pumpAndSettleGame();
+    expect(find.byType(GameDialog), findsOneWidget);
+    await robot.tap(20, 20);
+    await tester.pumpAndSettleGame();
+    expect(find.byType(GameDialog), findsNothing);
   });
 
   testWidgets('a jump lasts the same at 60 and 120 Hz (defect 7)', (

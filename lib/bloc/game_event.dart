@@ -15,12 +15,7 @@ final class NextLevelStarted extends GameEvent {
   const NextLevelStarted();
 }
 
-/// Plays a completed level again, without the retry penalty.
-final class LevelReplayed extends GameEvent {
-  const LevelReplayed();
-}
-
-/// Restarts an unfinished level, which costs a star.
+/// Starts the current level again, whether or not it is completed.
 final class LevelRetried extends GameEvent {
   const LevelRetried();
 }
@@ -37,10 +32,6 @@ final class JumpLanded extends GameEvent {
 
 final class JumpUndone extends GameEvent {
   const JumpUndone();
-}
-
-final class SecondElapsed extends GameEvent {
-  const SecondElapsed();
 }
 
 final class GamePaused extends GameEvent {

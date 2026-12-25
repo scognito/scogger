@@ -3,11 +3,11 @@ import 'dart:ui';
 
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
-import 'package:flame/events.dart';
 import 'package:flame/extensions.dart';
 import 'package:flame_bloc/flame_bloc.dart';
 import 'package:flutter/animation.dart' show Cubic, Curves;
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart' show IconData, Icons;
 
 import '../../bloc/cubits.dart';
 import '../../bloc/game_bloc.dart';
@@ -72,7 +72,6 @@ class _Pond extends Component
   final _leaves = <int, _Leaf>{};
   final _hints = Component(priority: 12);
   GameState? _shown;
-  double _second = 0;
 
   @override
   void onLoad() {
@@ -129,16 +128,6 @@ class _Pond extends Component
   }
 
   @override
-  void update(double dt) {
-    super.update(dt);
-    _second += dt;
-    if (_second >= 1) {
-      _second -= 1;
-      bloc.add(const SecondElapsed());
-    }
-  }
-
-  @override
   void onInitialState(GameState state) => onNewState(state);
 
   @override
@@ -146,7 +135,6 @@ class _Pond extends Component
     final shown = _shown;
     _shown = state;
     if (shown?.attempt != state.attempt) {
-      _second = 0;
       _growLeaves(state);
       _frog.place(state.board);
     } else if (shown?.board != state.board) {
@@ -282,11 +270,9 @@ class _Hud extends Component
         FlameBlocListenable<GameBloc, GameState> {
   _Hud() : super(priority: 12);
 
-  static final _buttonSize = Vector2(49, 49.5);
-
   late final Label _number;
-  late final SpriteButton _undo;
-  late final SpriteButton _retry;
+  late final IconTile _undo;
+  late final IconTile _retry;
 
   @override
   void onLoad() {
@@ -302,38 +288,35 @@ class _Hud extends Component
       color: hudTextColor,
       position: Vector2(word.x + word.width + 8, 6),
     );
-    final audioButton = SpriteButton(
-      frames: game.frames('button_audio.png', 2),
-      position: Vector2(671, 5),
-      size: _buttonSize.clone(),
+    final audioButton = _button(
+      Icons.volume_up_rounded,
+      x: 698,
       onPressed: game.sound.toggle,
     );
-    _undo = SpriteButton(
-      frames: game.frames('button_undo.png', 2),
-      position: Vector2(554, 5),
-      size: _buttonSize.clone(),
+    _undo = _button(
+      Icons.undo_rounded,
+      x: 578,
       onPressed: () => bloc.add(const JumpUndone()),
     );
-    _retry = SpriteButton(
-      frames: game.frames('button_retry.png', 2),
-      position: Vector2(732, 5),
-      size: _buttonSize.clone(),
+    _retry = _button(
+      Icons.refresh_rounded,
+      x: 758,
       onPressed: () => bloc.add(const LevelRetried()),
     );
-    void showSound(bool enabled) => audioButton.baseFrame = enabled ? 0 : 1;
+    void showSound(bool enabled) => audioButton.icon = enabled
+        ? Icons.volume_up_rounded
+        : Icons.volume_off_rounded;
 
     addAll([
       EdgeGroup(Anchor.topLeft, avoidCutout: true, children: [word, _number]),
-      _ButtonBar(),
       EdgeGroup(
         Anchor.topRight,
         avoidCutout: true,
         children: [
           _undo,
-          SpriteButton(
-            frames: game.frames('button_pause.png', 2),
-            position: Vector2(614, 5),
-            size: _buttonSize.clone(),
+          _button(
+            Icons.pause_rounded,
+            x: 638,
             onPressed: () => bloc.add(const GamePaused()),
           ),
           audioButton,
@@ -356,31 +339,17 @@ class _Hud extends Component
     _number.text = '${state.number}/$levelCount';
     _undo.pulsing = _retry.pulsing = state.isStuck;
   }
-}
 
-/// Panel behind the buttons. It reaches the corner of the screen, even when a
-/// camera cutout pushes the buttons inwards.
-class _ButtonBar extends SpriteComponent
-    with HasGameReference<ScoggerGame>, TapCallbacks {
-  static const _width = 273.0;
-
-  @override
-  void onLoad() => sprite = game.sprite('button_container.png');
-
-  @override
-  void update(double dt) {
-    super.update(dt);
-    final left = game.safeArea.right - _width;
-    position.setValues(left, game.visibleArea.top);
-    size.setValues(
-      game.visibleArea.right - left,
-      74 + game.safeArea.top - game.visibleArea.top,
-    );
-  }
-
-  /// Taps between the buttons must not move the frog.
-  @override
-  void onTapDown(TapDownEvent event) {}
+  IconTile _button(
+    IconData icon, {
+    required double x,
+    required void Function() onPressed,
+  }) => IconTile(
+    game: game,
+    icon: icon,
+    center: Vector2(x, 33),
+    onPressed: onPressed,
+  );
 }
 
 class _LevelCompleteOverlay extends Component
@@ -412,18 +381,21 @@ class _LevelCompleteOverlay extends Component
         ),
       LeafButton(
         text: l10n.mainMenu,
+        icon: Icons.home_rounded,
         slot: -1,
         withTongue: false,
         onPressed: () => _leave(game, AppScreen.title),
       ),
       LeafButton(
         text: l10n.retry,
+        icon: Icons.refresh_rounded,
         slot: 0,
         withTongue: false,
-        onPressed: () => game.gameBloc.add(const LevelReplayed()),
+        onPressed: () => game.gameBloc.add(const LevelRetried()),
       ),
       LeafButton(
         text: l10n.next,
+        icon: Icons.arrow_forward_rounded,
         slot: 1,
         withTongue: false,
         onPressed: () => game.gameBloc.add(const NextLevelStarted()),
@@ -499,17 +471,19 @@ class _PauseOverlay extends Component with HasGameReference<ScoggerGame> {
       Label(
         l10n.pause,
         fontSize: 90,
-        color: lightBlueTextColor,
+        color: hudTextColor,
         position: Vector2(canvasWidth / 2, 160),
         anchor: Anchor.topCenter,
       ),
       LeafButton(
         text: l10n.resume,
+        icon: Icons.play_arrow_rounded,
         slot: -1,
         onPressed: () => game.gameBloc.add(const GameResumed()),
       ),
       LeafButton(
         text: l10n.levelSelect,
+        icon: Icons.apps_rounded,
         slot: 0,
         onPressed: () {
           game.levelSelect.showLevel(game.gameBloc.state.levelIndex);
@@ -518,6 +492,7 @@ class _PauseOverlay extends Component with HasGameReference<ScoggerGame> {
       ),
       LeafButton(
         text: l10n.mainMenu,
+        icon: Icons.home_rounded,
         slot: 1,
         onPressed: () => _leave(game, AppScreen.title),
       ),

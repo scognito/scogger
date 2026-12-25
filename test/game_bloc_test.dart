@@ -62,33 +62,57 @@ void main() {
     expect(repository.progress.stars.last, 3);
   });
 
-  test('retries never carry over to another level (defect 4)', () async {
-    await send(const LevelStarted(0));
-    await send(const LevelRetried());
-    await send(const LevelRetried());
-    expect(bloc.state.retries, 2);
-    await send(const GamePaused());
-    await send(const GameExited());
+  Future<void> undoFirstJump({required int times}) async {
+    for (var i = 0; i < times; i++) {
+      await send(JumpRequested(solve(bloc.state.level)!.first));
+      await send(const JumpUndone());
+    }
+  }
 
-    await send(const LevelStarted(1));
-    expect(bloc.state.retries, 0);
+  for (final index in [0, 40, 80]) {
+    test('undos cost stars on level ${index + 1}', () async {
+      await send(LevelStarted(index));
+      await undoFirstJump(times: 3);
+      await playLevel(bloc);
+      expect(bloc.state.stars, 2);
+
+      await send(const LevelRetried());
+      await undoFirstJump(times: 4);
+      await playLevel(bloc);
+      expect(bloc.state.stars, 1);
+      expect(repository.progress.stars[index], 2, reason: 'the best is kept');
+    });
+  }
+
+  test('a retry is free and forgets the undos', () async {
+    await send(const LevelStarted(0));
+    await undoFirstJump(times: 4);
+    await send(const LevelRetried());
+    expect(bloc.state.undos, 0);
     await playLevel(bloc);
     expect(bloc.state.stars, 3);
-
-    await send(const LevelReplayed());
-    expect(bloc.state.retries, 0);
   });
 
-  test('pausing can be repeated and stops the clock (defect 5)', () async {
+  test('undos never carry over to another level (defect 4)', () async {
     await send(const LevelStarted(0));
+    await undoFirstJump(times: 2);
+    await playLevel(bloc);
+    await send(const NextLevelStarted());
+    expect(bloc.state.undos, 0);
+  });
+
+  test('pausing can be repeated and stops the game (defect 5)', () async {
+    await send(const LevelStarted(0));
+    final board = bloc.state.board;
     for (var i = 0; i < 2; i++) {
       await send(const GamePaused());
       expect(bloc.state.status, GameStatus.paused);
-      await send(const SecondElapsed());
-      expect(bloc.state.seconds, i);
+      await send(JumpRequested(solve(bloc.state.level)!.first));
+      await send(const LevelRetried());
+      expect(bloc.state.status, GameStatus.paused);
+      expect(bloc.state.board, board);
       await send(const GameResumed());
-      await send(const SecondElapsed());
-      expect(bloc.state.seconds, i + 1);
+      expect(bloc.state.status, GameStatus.playing);
     }
   });
 

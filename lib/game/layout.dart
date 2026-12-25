@@ -34,7 +34,7 @@ const hudTextColor = Color(0xFF31659C);
 const buttonTextColor = Color(0xFF990000);
 const orangeTextColor = Color(0xFFFF6600);
 const greenTextColor = Color(0xFF9BCC37);
-const lightBlueTextColor = Color(0xFFB2EFFD);
+const iconColor = Color(0xFF55262B);
 
 const frogSize = Size(128, 110);
 const leafSize = Size(94, 47);

@@ -66,7 +66,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get instructions =>
-      'Fais disparaître toutes les feuilles en sautant dessus. Tu peux sauter en avant, à gauche ou à droite, mais pas en arrière ni en diagonale. Tu termines un niveau en sautant sur toutes les feuilles.';
+      'Fais disparaître toutes les feuilles en sautant dessus. Tu peux sauter en avant, à gauche ou à droite, mais pas en arrière ni en diagonale.\n\nTermine un niveau sans annuler de saut pour gagner 3 étoiles. Jusqu\'à 3 annulations donnent 2 étoiles, au-delà 1 seule. Recommencer est gratuit et remet les annulations à zéro.';
 
   @override
   String get rateTitle => 'Note le jeu !';

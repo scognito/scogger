@@ -61,26 +61,9 @@ void main() {
     test('needs a leaf', () => expect(board.jump(Direction.down), isNull));
   });
 
-  group('rate', () {
-    int stars(int index, {int undos = 0, int retries = 0, int seconds = 0}) =>
-        rate(index: index, undos: undos, retries: retries, seconds: seconds);
-
-    test('easy levels lose a star for each penalty, down to one', () {
-      expect(stars(0), 3);
-      expect(stars(0, undos: 1), 2);
-      expect(stars(0, seconds: 60), 3);
-      expect(stars(31, retries: 1, seconds: 61), 1);
-      expect(stars(0, undos: 9, retries: 9, seconds: 99), 1);
-    });
-
-    test('medium levels allow two undos and any time', () {
-      expect(stars(32, undos: 2, seconds: 999), 3);
-      expect(stars(65, undos: 3, retries: 1), 1);
-    });
-
-    test('hard levels always give three stars', () {
-      expect(stars(66, undos: 9, retries: 9, seconds: 999), 3);
-    });
+  test('stars depend on the number of undos', () {
+    expect([for (var i = 0; i <= 5; i++) rate(undos: i)], [3, 2, 2, 2, 1, 1]);
+    expect(rate(undos: 99), 1);
   });
 
   test('taps beside the frog select a direction', () {

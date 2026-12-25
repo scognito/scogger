@@ -10,8 +10,6 @@ final class GameState extends Equatable {
     this.history = const [],
     this.isJumping = false,
     this.undos = 0,
-    this.retries = 0,
-    this.seconds = 0,
     this.stars = 0,
     this.attempt = 0,
     this.levelsStarted = 0,
@@ -27,9 +25,9 @@ final class GameState extends Equatable {
   final List<Board> history;
 
   final bool isJumping;
+
+  /// Undos in this attempt. A retry sets them back to zero.
   final int undos;
-  final int retries;
-  final int seconds;
   final int stars;
 
   /// Increases every time a level starts, including retries.
@@ -55,7 +53,6 @@ final class GameState extends Equatable {
     List<Board>? history,
     bool? isJumping,
     int? undos,
-    int? seconds,
     int? stars,
   }) => GameState(
     levelIndex: levelIndex,
@@ -64,8 +61,6 @@ final class GameState extends Equatable {
     history: history ?? this.history,
     isJumping: isJumping ?? this.isJumping,
     undos: undos ?? this.undos,
-    retries: retries,
-    seconds: seconds ?? this.seconds,
     stars: stars ?? this.stars,
     attempt: attempt,
     levelsStarted: levelsStarted,
@@ -79,8 +74,6 @@ final class GameState extends Equatable {
     history,
     isJumping,
     undos,
-    retries,
-    seconds,
     stars,
     attempt,
     levelsStarted,

@@ -1,6 +1,6 @@
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
-import 'package:flutter/painting.dart' show Color;
+import 'package:flutter/widgets.dart' show Color, IconData;
 
 import '../../data/audio_service.dart';
 import '../layout.dart';
@@ -15,6 +15,7 @@ class LeafButton extends PositionComponent
     required this.text,
     required this.slot,
     required this.onPressed,
+    this.icon,
     this.withTongue = true,
   }) : super(
          position: Vector2(_centerX(slot) - _width / 2, 325),
@@ -28,6 +29,9 @@ class LeafButton extends PositionComponent
   static double _centerX(double slot) => canvasWidth / 2 + slot * 200;
 
   final String text;
+
+  /// Shown instead of the text.
+  final IconData? icon;
   final double slot;
   final void Function() onPressed;
   final bool withTongue;
@@ -44,16 +48,26 @@ class LeafButton extends PositionComponent
   void onLoad() {
     add(_background = SpriteComponent(size: Vector2(_width, 134)));
     _background.sprite = game.frames('button_option.png', 2).first;
+    final center = Vector2(_width / 2, _labelY);
+    final icon = this.icon;
     add(
-      _label = Label(
-        text,
-        fontSize: 24,
-        color: buttonTextColor,
-        maxWidth: _width * 0.78,
-        position: Vector2(_width / 2, _labelY),
-        anchor: Anchor.center,
-        priority: 2,
-      ),
+      _label = icon == null
+          ? Label(
+              text,
+              fontSize: 24,
+              color: buttonTextColor,
+              maxWidth: _width * 0.78,
+              position: center,
+              anchor: Anchor.center,
+              priority: 2,
+            )
+          : Label.icon(
+              icon,
+              size: 46,
+              color: buttonTextColor,
+              position: center,
+              priority: 2,
+            ),
     );
   }
 

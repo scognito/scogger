@@ -32,10 +32,11 @@ State lives in blocs, Flame draws it, and Flutter provides the shell.
 Conventions:
 
 - Components read state and send events; they never decide rules or save data. `ScoggerGame` is recreated when the language changes, so it must not hold state.
-- `GameBloc._start()` builds a new state with every counter at zero, so nothing carries over between levels.
+- `GameBloc._start()` builds a new state with undos at zero, so nothing carries over between attempts or levels.
 - A jump has two steps: `JumpRequested` changes the board, and `JumpLanded` comes from the animation. Completion is only checked on landing.
 - Back, Escape and a swipe from the left edge all call `goBack()`. The swipe is ignored while playing.
 - iOS and the web have no Exit button. On the web, audio starts with the first click, tap or key press, because browsers block it before.
+- Dialogs use `GameDialog`, which has the game's panel, font and buttons. Buttons in a level and on its overlays show Material icons.
 - Movement uses pixels per second and `dt`, never pixels per frame.
 - Every sound goes through `SoundCubit`, so that mute always applies.
 - Import `package:material_ui/material_ui.dart`, not `package:flutter/material.dart`.
@@ -46,7 +47,7 @@ Conventions:
 - There are 100 levels, played in order, with 1 to 3 stars each. The 10-level mode of version 1.x was removed.
 - When no jump is possible, undo and retry pulse. Until level 1 is completed, arrows show the possible jumps there.
 - Progress can be reset on the level select screen, after a confirmation.
-- Stars start at 3, minimum 1. Levels 1-32 lose one each for any undo, any retry and more than 60 seconds. Levels 33-66 lose one each for more than 2 undos and any retry. Levels 67-100 always give 3.
+- Stars depend only on undos in the attempt that completes the level: none gives 3, up to 3 gives 2, more gives 1. A retry is free and sets the count back to zero. Time does not count. "How to play" explains this, so update it in every language when the rule changes.
 
 ## Saved data
 

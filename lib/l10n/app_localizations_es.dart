@@ -66,7 +66,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get instructions =>
-      'Haz desaparecer todas las hojas saltando sobre ellas. Puedes saltar hacia delante, a la izquierda o a la derecha, pero no hacia atrás ni en diagonal. Completas un nivel al saltar sobre todas las hojas.';
+      'Haz desaparecer todas las hojas saltando sobre ellas. Puedes saltar hacia delante, a la izquierda o a la derecha, pero no hacia atrás ni en diagonal.\n\nCompleta un nivel sin deshacer saltos para ganar 3 estrellas. Deshacer hasta 3 veces da 2 estrellas; más veces, solo 1. Reintentar es gratis y pone la cuenta a cero.';
 
   @override
   String get rateTitle => '¡Valora el juego!';

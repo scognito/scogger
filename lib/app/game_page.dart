@@ -15,6 +15,7 @@ import '../game/layout.dart';
 import '../game/scogger_game.dart';
 import '../l10n/app_localizations.dart';
 import 'edge_swipe.dart';
+import 'game_dialog.dart';
 
 // TODO: replace the zeros with the App Store ID.
 const _appStoreUrl = 'https://apps.apple.com/app/id0000000000';
@@ -147,32 +148,20 @@ class _GamePageState extends State<GamePage> implements PlatformActions {
     final l10n = AppLocalizations.of(context);
     final progress = context.read<ProgressCubit>();
     final levelSelect = context.read<LevelSelectCubit>();
-    unawaited(
-      showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(l10n.eraseTitle),
-          content: Text(l10n.eraseText),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: Theme.of(context).colorScheme.error,
-                foregroundColor: Theme.of(context).colorScheme.onError,
-              ),
-              onPressed: () {
-                unawaited(progress.erase());
-                levelSelect.firstPage();
-                Navigator.pop(context);
-              },
-              child: Text(l10n.reset),
-            ),
-          ],
+    _showDialog(
+      title: l10n.eraseTitle,
+      text: l10n.eraseText,
+      choices: [
+        (text: l10n.cancel, isSuggested: true, onChosen: null),
+        (
+          text: l10n.reset,
+          isSuggested: false,
+          onChosen: () {
+            unawaited(progress.erase());
+            levelSelect.firstPage();
+          },
         ),
-      ),
+      ],
     );
   }
 
@@ -181,35 +170,33 @@ class _GamePageState extends State<GamePage> implements PlatformActions {
     final repository = context.read<ProgressRepository>();
     if (repository.ratingDismissed || Random().nextInt(4) != 0) return;
     final l10n = AppLocalizations.of(context);
-    unawaited(
-      showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(l10n.rateTitle),
-          content: Text(l10n.rateText),
-          actions: [
-            TextButton(
-              onPressed: () {
-                unawaited(repository.dismissRating());
-                Navigator.pop(context);
-              },
-              child: Text(l10n.neverShowAgain),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(l10n.later),
-            ),
-            TextButton(
-              onPressed: () {
-                unawaited(repository.dismissRating());
-                Navigator.pop(context);
-                openUrl(_isIos ? _appStoreUrl : _playStoreUrl);
-              },
-              child: Text(l10n.yes),
-            ),
-          ],
+    void dismiss() => unawaited(repository.dismissRating());
+    _showDialog(
+      title: l10n.rateTitle,
+      text: l10n.rateText,
+      choices: [
+        (text: l10n.neverShowAgain, isSuggested: false, onChosen: dismiss),
+        (text: l10n.later, isSuggested: false, onChosen: null),
+        (
+          text: l10n.yes,
+          isSuggested: true,
+          onChosen: () {
+            dismiss();
+            openUrl(_isIos ? _appStoreUrl : _playStoreUrl);
+          },
         ),
-      ),
+      ],
     );
   }
+
+  void _showDialog({
+    required String title,
+    required String text,
+    required List<DialogChoice> choices,
+  }) => unawaited(
+    showDialog<void>(
+      context: context,
+      builder: (_) => GameDialog(title: title, text: text, choices: choices),
+    ),
+  );
 }

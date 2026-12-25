@@ -3,7 +3,7 @@ import 'package:flame/effects.dart';
 import 'package:flame/events.dart';
 import 'package:flame_bloc/flame_bloc.dart';
 import 'package:flutter/animation.dart' show Curves;
-import 'package:flutter/painting.dart' show Color;
+import 'package:material_ui/material_ui.dart' show Color, IconData, Icons;
 
 import '../../bloc/cubits.dart';
 import '../../bloc/game_bloc.dart';
@@ -68,6 +68,7 @@ class LevelSelectScene extends Component
         children: [
           _smallButton(
             game.l10n.mainMenu,
+            icon: Icons.home_rounded,
             x: 8,
             onPressed: () => game.navigation.show(AppScreen.title),
           ),
@@ -85,11 +86,19 @@ class LevelSelectScene extends Component
   /// Button in a bottom corner. Its shadow falls outside the screen.
   Component _smallButton(
     String text, {
+    IconData? icon,
     required double x,
     required void Function() onPressed,
-  }) => LeafButton(text: text, slot: 0, withTongue: false, onPressed: onPressed)
-    ..position = Vector2(x, 427)
-    ..scale = Vector2.all(_smallScale);
+  }) =>
+      LeafButton(
+          text: text,
+          icon: icon,
+          slot: 0,
+          withTongue: false,
+          onPressed: onPressed,
+        )
+        ..position = Vector2(x, 427)
+        ..scale = Vector2.all(_smallScale);
 
   @override
   void onInitialState(int state) => _show();

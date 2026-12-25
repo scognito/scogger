@@ -18,7 +18,7 @@
   "reset": "Réinitialiser",
   "eraseTitle": "Réinitialiser toute la progression ?",
   "eraseText": "Toutes tes étoiles seront effacées et tu recommenceras au niveau 1. Cette action est irréversible.",
-  "instructions": "Fais disparaître toutes les feuilles en sautant dessus. Tu peux sauter en avant, à gauche ou à droite, mais pas en arrière ni en diagonale. Tu termines un niveau en sautant sur toutes les feuilles.",
+  "instructions": "Fais disparaître toutes les feuilles en sautant dessus. Tu peux sauter en avant, à gauche ou à droite, mais pas en arrière ni en diagonale.\n\nTermine un niveau sans annuler de saut pour gagner 3 étoiles. Jusqu'à 3 annulations donnent 2 étoiles, au-delà 1 seule. Recommencer est gratuit et remet les annulations à zéro.",
   "rateTitle": "Note le jeu !",
   "rateText": "Si tu aimes ce jeu, n'hésite pas à le noter !",
   "neverShowAgain": "Ne plus demander",
