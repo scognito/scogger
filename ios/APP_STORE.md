@@ -31,4 +31,4 @@ Texts and screenshots are in `fastlane/`, in six languages. Paste them in App St
 | `iphone_large_*` | 2868 x 1320 | Optional, sharper on large iPhones |
 | `ipad_13_*` | 2752 x 2064 | Required, because the app supports iPad |
 
-From April 2027, apps built with the iOS 27.1 SDK or later also need iPhone Duo screenshots.
+From April 2027, apps built with the iOS 27.1 SDK or later also need iPhone Duo screenshots. They are in `../art/app_store/iphone_duo/`, for now only in English: `inner_*` (2853 x 2007) and `outer_*` (2034 x 1398). Upload them by hand, because fastlane 2.237.0 does not support these sizes and would stop at them.
