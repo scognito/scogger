@@ -2,10 +2,12 @@
 
 A puzzle game about a frog, a pond and 100 levels of disappearing leaves.
 
+**[Try it now in your browser](https://www.pietrodivita.it/scogger/)**: it is free, with nothing to install.
+
 [![Get it on Google Play](https://img.shields.io/badge/Google_Play-Android-34A853?style=for-the-badge&logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=it.scognito.scogger)
 [![App Store: coming soon](https://img.shields.io/badge/App_Store-coming_soon-0D96F6?style=for-the-badge&logo=appstore&logoColor=white)](#availability)
 [![macOS: coming soon](https://img.shields.io/badge/macOS-coming_soon-555555?style=for-the-badge&logo=apple&logoColor=white)](#availability)
-[![Web: coming soon](https://img.shields.io/badge/Web-coming_soon-19A0E0?style=for-the-badge&logo=googlechrome&logoColor=white)](#availability)
+[![Play on the web](https://img.shields.io/badge/Web-Play_now-19A0E0?style=for-the-badge&logo=googlechrome&logoColor=white)](https://www.pietrodivita.it/scogger/)
 
 ![Title screen](docs/screenshots/title.jpg)
 
@@ -45,7 +47,8 @@ Jump on every leaf to clear the pond. Each leaf disappears when the frog leaves 
 ## Availability
 
 - **Android:** on [Google Play](https://play.google.com/store/apps/details?id=it.scognito.scogger).
-- **iOS, macOS and web:** coming soon. Until then, you can build them from this repository.
+- **Web:** [play it in your browser](https://www.pietrodivita.it/scogger/).
+- **iOS and macOS:** coming soon. Until then, you can build them from this repository.
 
 ## Development
 
